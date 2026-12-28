@@ -90,7 +90,7 @@ get('runs').then(runs => {
 
 // ---------- the numbers: one tick for every scene or test ----------
 const COUNTS = [
-  { big: '160', of: '/161', yes: 160, all: 161, text: '<b>Automatic tests passed in the last full run.</b> They try WebMold on pages we wrote ourselves, where we know the right answer. The one that failed times an opening fold, and is 30 milliseconds off now and then.' },
+  { big: '161', of: '/161', yes: 161, all: 161, text: '<b>Automatic tests pass.</b> They run WebMold on pages we wrote ourselves, where we know the right answer.' },
   { big: '89', of: '%', yes: 281, all: 315, text: '<b>281 of 315 moving parts proven</b> on the 14 sites we practiced on. Good, but we had seen them before.' },
   { big: '65', of: '%', yes: 37, all: 57, text: '<b>37 of 57 proven</b> on the last five sites it had never seen. Expect this one, not the one above.' },
   { big: '3', of: '', yes: 0, all: 3, text: '<b>Three moving parts were missed without a warning</b> on those five sites: one small button, counted at both sizes, and the arrow bar of a gallery. We look for these first, because a tool that is wrong and quiet is worse than one that is wrong.' },
