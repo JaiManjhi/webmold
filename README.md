@@ -1,0 +1,99 @@
+# webmold
+
+**Keep the motion. Swap the brand. See the proof.**
+
+[![Vesper, a night ferry, on the left. Low Cloud, a tea garden, on the right. Both at the same place in the scroll. 24 of 24 scenes match.](docs/compare.jpg)](docs/compare.mp4)
+
+<sub>Both brands are made up, and we drew both pages ourselves. That makes this the easy case. The hard ones are under [Limits](#limits).</sub>
+
+The motion check and proof video for AI-built websites. Your coding agent reads how a page is built, how it answers a visitor and how it moves, then builds yours with your own brand, words and pictures. WebMold measures both pages and films them side by side.
+
+In your project folder:
+
+```
+npm install --save-dev github:JaiManjhi/webmold
+npx webmold init
+```
+
+Then tell Claude Code, Cursor or Codex:
+
+> Rebuild linear.app for my brand with the webmold skill.
+
+It runs on your computer, with the Chrome or Edge you already have and Node 22 or newer. No account, no server, no API key. Once WebMold is on npm, `npx webmold init` alone will do.
+
+## Four commands
+
+| | |
+|---|---|
+| `init` | Teaches your coding agent how to read a scan and how to design with it. Keeps scans out of git. |
+| `scan <reference>` | Reads the design system, the interactions and the motion at desktop and phone size. Writes a report you can open, a `DESIGN.md`, and a shot list for your own pictures. One to two minutes, longer on a heavy page. |
+| `check <reference> <yours>` | Gives your page two separate scores next to the live reference, motion and craft, tries its hovers and menus, and says what is off and by how much. |
+| `compare <a> <b>` | Films two pages side by side. With a scan the film carries both scores. Any other two pages work too, marked "Not scored". `--mobile` makes a tall film of both pages on phones. |
+
+`<yours>` is an address such as `http://localhost:3000`, or a folder with an `index.html`.
+
+## Your own product in it
+
+`init` also installs a small library for the hard half of the job: putting your product, photos and story into a layout that was made for someone else.
+
+> Clone `<link>` with the webmold skill and transplant my own brand into it. My photos, facts and prices are in ./my-product. Use only those facts.
+
+- **Facts first.** Every number, quote and logo slot is filled with something true, or it goes.
+- **Photos that fit.** A small tool measures each photo and matches its background and light to the page.
+- **A new object gets new proportions,** and backgrounds are checked so they do not tell the old brand's story.
+- **A video works too.** The skill has its own path for a page you only have as a screen recording.
+
+This part is new. We have tried it on brands we made up, not yet on a real product.
+
+## What a scan leaves you
+
+Everything is in `.webmold/pages/<page>/`.
+
+| | |
+|---|---|
+| `report.html` | Four tabs: the motion timeline, live samples of every interaction, the design system, and what to draw or photograph. |
+| `DESIGN.md` | Colors by job with their contrast, type at both sizes, free stand-ins for paid fonts, depth, corners, spacing and a `:root` block. It follows the open [DESIGN.md](https://github.com/google-labs-code/design.md) format, so other tools can read it too. |
+| `interactions.md` | Hovers, presses, tabs, folds, menus, the phone menu and loops, each with CSS. |
+| `visuals.json`, `shots.md` | A build plan for every canvas, video and drawing, and a brief for every picture. |
+| `sections/` | One file per section for your agent. |
+
+## What the scores mean
+
+**Motion.** A scene is one thing that moves: a header that stays, a block that holds still, a picture that follows the scroll, a list that takes turns, a card that fades in.
+
+A scene matches when distance, position and curve are within 5% of the live page, and waits between parts are within 0.12 seconds. Your first full score is saved for good, next to the latest one.
+
+**Craft.** Type sizes and line heights, section heights, columns, container and sides next to the reference, at 1440 and 390 px. Contrast of 4.5 to 1, nothing wider than the phone, nothing too small for a finger. Missing pictures, empty boxes, dead links. And the habits that give a generated page away: a default font nobody chose, purple glows, gradient headlines, filler. It is the share of checks that pass, rounded down, and it is never added to the motion score.
+
+Craft finds mistakes. It cannot tell you whether the page is any good.
+
+## Limits
+
+| | |
+|---|---|
+| **Pages it has never seen** | 37 of 57 scenes proven (65%) in our last test on five new sites. 3 were missed without a warning. On the 14 sites we practiced on it is 89%. |
+| **3D, canvas and video** | Can't be molded. You get the size, the mood and a brief for something of your own. |
+| **Loops, self-running demos, small drawings** | Listed when found, not promised. |
+| **Interactions** | Only what is safe to try: nothing that leaves the page, sends a form or writes to a server. One tab, one fold, one menu and one phone menu per page. |
+| **Your colors, words and pictures** | Not compared. They are yours. |
+| **The film** | Starts after the opening animation. `check` covers the opening. |
+
+Look at the reference yourself before you trust a scan. What WebMold could not read is in the report, in plain words.
+
+## Fair use
+
+Learn from a page's structure and motion. Leave its words, name, logo, pictures, videos and fonts where they are. The skill tells your agent so, and `check` points out sentences, pictures and the brand name if they were left behind.
+
+Scans and films show someone else's site. `init` adds `.webmold/` to your `.gitignore`. Ask before you publish a film of a page that is not yours.
+
+## Working on WebMold
+
+```
+npm install
+npm test
+npm run site
+```
+
+`npm run site` opens the landing page in `site/`.
+
+[MIT](LICENSE)

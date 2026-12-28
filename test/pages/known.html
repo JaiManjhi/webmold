@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Known answers</title>
+<style>
+body{margin:0;font:18px/1.5 sans-serif;background:#fff;color:#111}section{position:relative;min-height:900px;padding:80px 60px;box-sizing:border-box}
+#rise{width:300px;height:200px;background:#2b6b5e;opacity:0;transform:translateY(60px);transition:opacity .6s ease-out,transform .6s ease-out}#rise.on{opacity:1;transform:none}
+#drift{width:240px;height:160px;background:#c4552d}#pin{position:sticky;top:120px;width:200px;height:200px;background:#334}
+#sneaky{position:absolute;top:300px;left:60px;width:180px;height:180px;background:#a0a}#count{font-size:60px;width:300px}
+#strip{width:900px;height:40px;background:repeating-linear-gradient(90deg,#ccc 0 40px,#eee 40px 80px);animation:go 4s linear infinite}@keyframes go{to{transform:translateX(-80px)}}
+#deco{width:400px;height:120px;position:relative;background:#eee}#deco::before{content:"";position:absolute;left:0;top:50px;height:20px;width:calc(var(--p,0)*400px);background:#06c}
+</style>
+<section id="a"><h1>One</h1><div id="drift"></div></section>
+<section id="b"><div id="rise"></div></section>
+<section id="c" style="height:1800px"><div id="pin"></div></section>
+<section id="d"><div id="sneaky"></div></section>
+<section id="e"><svg id="ring" width="300" height="300"><circle cx="40" cy="150" r="36" fill="#06c"/></svg></section>
+<section id="f"><div id="count">0</div></section>
+<section id="g"><div id="strip"></div><div id="deco"></div><canvas id="gl" width="500" height="300"></canvas></section>
+<script>
+new IntersectionObserver((e, o) => e.forEach(q => { if (q.isIntersecting) { q.target.classList.add('on'); o.disconnect(); } }), { rootMargin: '0px 0px -20% 0px' }).observe(rise.parentElement.querySelector('#rise'));
+const near = el => Math.max(0, Math.min(1, 1 - el.getBoundingClientRect().top / innerHeight));
+const move = () => { drift.style.transform = `translateY(${Math.min(200, scrollY * .4)}px)`; sneaky.style.left = 60 + near(d) * 500 + 'px'; ring.firstChild.setAttribute('cx', 40 + near(e) * 220); deco.style.setProperty('--p', near(g)); requestAnimationFrame(move); }; move();
+let n = 0; setInterval(() => { count.textContent = (n += 137) % 9999; }, 90);
+const x = gl.getContext('webgl'); const draw = t => { x.clearColor(.5 + .5 * Math.sin(t / 300), .3, .6, 1); x.clear(x.COLOR_BUFFER_BIT); requestAnimationFrame(draw); }; draw(0);
+</script>
+<style>#wake{height:60px;background:#fed;top:60px;z-index:4;position:relative}#top{position:fixed;left:0;right:0;top:0;height:50px;border-bottom:1px solid #ccc;z-index:5}#late{display:none;width:120px;height:30px;background:#111;margin:10px}</style>
+<div id="wake"></div><header id="top"><div id="late"></div></header>
+<script>document.body.prepend(wake); setTimeout(() => { wake.style.position = "sticky"; }, 2200); addEventListener("scroll", () => { late.style.display = scrollY > 700 ? 'block' : 'none'; });</script>
+<style>#demo{width:500px;height:240px;background:#f4f4f4;padding:20px}#demo p{margin:0 0 12px;height:40px;background:#cde;opacity:.1;transition:opacity .3s}#demo p.on{opacity:1}</style>
+<section id="h"><div id="demo"><p></p><p></p><p></p></div></section>
+<script>let turn = 0, begun = false; new IntersectionObserver(e => { if (begun || !e[0].isIntersecting) return; begun = true; setInterval(() => { [...demo.children].forEach((q, i) => q.classList.toggle('on', i === turn % 3)); turn++; }, 900); }).observe(demo);</script>

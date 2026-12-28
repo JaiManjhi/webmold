@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Known answers: time against scroll</title>
+<style>
+body{margin:0;font:18px/1.5 sans-serif;background:#fff;color:#111}section{position:relative;min-height:900px;padding:80px 60px;box-sizing:border-box}
+#panel>*{width:300px;height:70px;margin:0 0 20px;background:#2b6b5e;opacity:0;transition:opacity .5s ease-out,transform .5s ease-out}#panel>.on{opacity:1!important;transform:none!important}
+#t1{transform:translateY(30px)}#t2{transform:translateX(-40px)}#t3{transform:scale(.8)}#t4{transform:translateX(60px)}#t5{transform:translateY(-50px)}
+#slide{--gap:30px;width:400px;height:160px;background:#c4552d;opacity:0}#slide.on{opacity:1;animation:slide .7s ease-out}@keyframes slide{from{transform:translateX(calc(-50% + var(--gap)))}to{transform:translateX(0)}}
+#road{height:2200px}#bar{position:sticky;top:100px;height:40px;width:600px;background:#eee}#fill{height:40px;width:600px;background:#06c;transform-origin:0 0;transform:scaleX(0)}
+#chat{width:420px;height:300px;padding:20px;background:#f4f4f4}#chat p{margin:0 0 10px;height:40px;background:#cde;animation:pop .3s ease-out both}@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#real{position:absolute;left:700px;top:200px;width:300px;height:200px;background:#334;opacity:0;transform:translateY(80px);transition:opacity .6s ease-out,transform .6s ease-out}#real.on{opacity:1;transform:none}
+.late{width:260px;height:90px;margin:0 0 20px;background:#246;opacity:0;transition:opacity .34s linear}.late.on{opacity:1}
+#dice{width:300px;height:200px;background:#a0a;opacity:0;transition:opacity .4s linear}#dice.on{opacity:1}
+</style>
+<section id="a"><h1>One</h1><div id="sway" style="width:200px;height:60px;background:#06c"></div><div id="hello" style="width:240px;height:80px;background:#2b6b5e;opacity:0"></div><form><input name="children"><input name="offsetHeight"><input name="style"></form></section>
+<section id="b"><div id="panel"><div id="t1"></div><div id="t2"></div><div id="t3"></div><div id="t4"></div><div id="t5"></div></div></section>
+<section id="c"><div id="slide"></div></section>
+<section id="road"><div id="bar"><div id="fill"></div></div></section>
+<section id="d"><div id="chat"></div><div id="real"></div></section>
+<section id="e"><div id="dice"></div></section><section id="w"><div id="slow1" class="late"></div><div id="slow2" class="late"></div></section>
+<section id="p" style="height:1800px;padding:0 60px 160px"><div id="held" style="position:sticky;top:120px;width:300px;height:100px;background:#850"></div></section><section id="s"><div id="moved" style="width:300px;height:100px;background:#058;transition:transform .4s ease-out"></div></section>
+<div id="notice" style="position:fixed;right:20px;bottom:20px;width:320px;height:90px;background:#fff;border:1px solid #999">We use cookies. <button>Fine</button></div><section id="f"><h2>End</h2><svg width="300" height="200"><foreignObject width="300" height="200"><div id="inside" style="width:200px;height:100px;background:#06c">inside a drawing</div></foreignObject></svg><div id="broken" style="width:200px;height:100px;background:#c00">broken</div></section>
+<script>
+broken.getBoundingClientRect = () => { throw new Error('planted fault'); }; // one element that breaks whoever measures it
+broken.animate([{ transform: 'translateX(0px)' }, { transform: 'translateX(80px)' }], { duration: 900, delay: 300 });
+const seen = (el, margin, fn) => new IntersectionObserver((e, o) => { if (e.some(q => q.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: `0px 0px -${margin}% 0px` }).observe(el);
+// One thing sways for ever from the moment the page opens. Beside it, a real opening: a script fades and lifts a box once.
+const born = performance.now(); (function tick() { const t = performance.now() - born, p = Math.max(0, Math.min(1, (t - 600) / 800)), q = 1 - (1 - p) ** 3; sway.style.transform = `translateX(${120 * (1 - Math.cos(t / 260)) / 2}px)`; hello.style.opacity = q; hello.style.transform = `translateY(${40 * (1 - q)}px)`; requestAnimationFrame(tick); })();
+// One trigger, five parts with their own waits. The last one waits 2.6 seconds.
+seen(panel, 25, () => [[t1, 0], [t2, 200], [t3, 400], [t4, 600], [t5, 2600]].forEach(([el, ms]) => setTimeout(() => el.classList.add('on'), ms)));
+seen(slide, 20, () => slide.classList.add('on'));
+// Tied to how much of its section has gone past, so it must stretch with the section.
+const move = () => { const r = road.getBoundingClientRect(); fill.style.transform = `scaleX(${Math.max(0, Math.min(1, -r.top / r.height))})`; requestAnimationFrame(move); }; move();
+// A chat that wipes itself and starts again, for ever.
+seen(chat, 10, () => { let n = 0; setInterval(() => { if (n++ % 4 === 0) chat.replaceChildren(); chat.append(document.createElement('p')); }, 700); });
+seen(real, 15, () => real.classList.add('on'));
+// Nothing plays at once here: the first part waits 420ms. Easy to mistake for a trigger further down.
+seen(w, 30, () => [[slow1, 420], [slow2, 560]].forEach(([el, ms]) => setTimeout(() => el.classList.add('on'), ms)));
+// Ends 46px lower than it started, and stays there.
+seen(s, 25, () => { moved.style.transform = 'translateY(46px)'; });
+// Set off at a different place on every visit. Nobody can write a rule for this one.
+const luck = 60 + Math.random() * 700; addEventListener('scroll', () => { if (dice.getBoundingClientRect().top < luck) dice.classList.add('on'); });
+</script>

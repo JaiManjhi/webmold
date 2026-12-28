@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sealed 3D</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}#stage{position:absolute;inset:0}</style><div id="stage"><div></div></div>
+<script>
+// Everything is drawn in a canvas inside a closed shadow root, and it appears late. There is no text on the page at all.
+window.__THREE__ = '160'; let p = 0; addEventListener('wheel', e => { p += e.deltaY; });
+setTimeout(() => {
+  const c = document.createElement('canvas'); c.width = 800; c.height = 500; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%';
+  stage.firstChild.attachShadow({ mode: 'closed' }).append(c); const x = c.getContext('webgl2');
+  const draw = () => { x.enable(x.SCISSOR_TEST); for (let i = 0; i < 20; i++) { x.scissor(i * 40, 0, 40, 500); const v = ((i * 40 + p) % 800) / 800; x.clearColor(v, 1 - v, .5, 1); x.clear(x.COLOR_BUFFER_BIT); } requestAnimationFrame(draw); }; draw();
+}, 3000);
+</script>

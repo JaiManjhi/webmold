@@ -1,0 +1,64 @@
+// Writes DESIGN.md: the design system of the reference in the open format of the same name (github.com/google-labs-code/design.md),
+// so coding agents, design tools and people can all read it. The values are measured. The sentences only say what the numbers say.
+import { googleLink } from './fonts.js';
+
+const flat = name => name.replace(/\./g, '-'), px = v => v >= 999 ? '9999px' : `${v}px`, list = rows => rows.join('\n'), upper = s => s[0].toUpperCase() + s.slice(1);
+const TYPE = { 'display.xl': 'the opening headline', 'display.lg': 'the second headline size', 'heading.section': 'section headlines', 'heading.card': 'headlines inside cards and lists', 'body.lg': 'lead paragraphs', 'body.base': 'running text', 'label.ui': 'navigation and small labels', 'label.eyebrow': 'the small line above a headline', 'mono.code': 'code and technical details', 'button.label': 'words on buttons' };
+
+/** What makes the page feel the way it does, said in numbers. */
+export function character(t) {
+  const big = t.type['heading.section'] ?? t.type['display.xl'], top = Object.values(t.type).sort((a, b) => b.fontSize.desktop - a.fontSize.desktop)[0], body = t.type['body.base'] ?? t.type['body.lg'], out = [], cover = t.cover.filter(c => !t.fields.some(f => f.value === c.value)), said = t.fields.reduce((n, f) => n + f.share, 0), pct = v => `${Math.max(1, Math.round(v * 100))}%`, shadows = Object.entries(t.depth).filter(([k]) => k.startsWith('shadow.'));
+  if (top && body && top !== body) out.push(`The largest type is ${(top.fontSize.desktop / body.fontSize.desktop).toFixed(1)} times the running text on a desktop and ${top.fontSize.mobile && body.fontSize.mobile ? `${(top.fontSize.mobile / body.fontSize.mobile).toFixed(1)} times on a phone` : 'smaller on a phone'}.`);
+  if (big && parseFloat(big.letterSpacing) <= -.015) out.push(`Large type is pulled together by ${big.letterSpacing}, at a line height of ${big.lineHeight.desktop}.`);
+  if (cover.length) out.push(`${cover[1]?.share > .12 ? `Two backgrounds share the page: ${cover[0].value} fills ${pct(cover[0].share)} of what a visitor sees, ${cover[1].value} ${pct(cover[1].share)}.` : `One background fills ${pct(cover[0].share)} of what a visitor sees.`} ${said > .005 ? `Colored fields take ${pct(said)}.` : 'Color is kept for small things.'}`);
+  if (t.colors['border.hairline']) out.push(shadows.length ? `Edges are drawn with hairlines in ${t.colors['border.hairline'].value}. Shadows are kept for ${shadows.reduce((n, q) => n + q[1].seen, 0)} elements.` : `Depth comes from hairlines in ${t.colors['border.hairline'].value} and steps of background color. There are no drop shadows.`);
+  if (t.room.desktop.sectionPadding) out.push(`Sections breathe ${t.room.desktop.sectionPadding}px above and below on a desktop${t.room.mobile?.sectionPadding ? `, ${t.room.mobile.sectionPadding}px on a phone` : ''}.`);
+  return out;
+}
+
+function front(host, t, touch) {
+  const rows = ['---', 'version: alpha', `name: ${JSON.stringify(`Measured on ${host}`)}`, `description: ${JSON.stringify('The jobs, steps and proportions of a reference page. Bring your own colors, fonts and words.')}`, 'colors:', `  primary: "${t.colors['accent.primary']?.value ?? t.colors['text.primary']?.value ?? '#000000'}"`];
+  for (const [name, c] of Object.entries(t.colors)) rows.push(`  ${flat(name)}: "${c.value}"`);
+  const size = (r, at) => r.standIn?.fontSize[at] ?? r.fontSize[at]; rows.push('typography:');
+  for (const [name, r] of Object.entries(t.type)) rows.push(`  ${flat(name)}:`, `    fontFamily: ${JSON.stringify(r.standIn?.fontFamily ?? r.fontFamily)}`, `    fontSize: ${size(r, 'desktop')}px`, `    fontWeight: ${r.standIn?.fontWeight ?? r.fontWeight}`, `    lineHeight: ${r.lineHeight.desktop}`, `    letterSpacing: ${r.standIn?.letterSpacing ?? r.letterSpacing}`);
+  const small = Object.entries(t.type).filter(([, r]) => r.fontSize.mobile); if (small.length) { rows.push('  sm:'); for (const [name, r] of small) rows.push(`    ${flat(name)}:`, `      fontSize: ${size(r, 'mobile')}px`, ...(r.lineHeight.mobile ? [`      lineHeight: ${r.lineHeight.mobile}`] : [])); }
+  if (Object.keys(t.radius).length) { rows.push('rounded:'); for (const [k, v] of Object.entries(t.radius)) rows.push(`  ${k}: ${px(v)}`); }
+  const r = t.room, room = [['base', r.base], ['container', r.container], ['section', r.desktop.sectionPadding], ['gutter', r.desktop.side], ['grid-gap', r.gridGap], ['card', r.cardPadding]].filter(q => q[1]); rows.push('spacing:', ...room.map(([k, v]) => `  ${k}: ${v}px`));
+  if (r.mobile) rows.push('  sm:', ...[['section', r.mobile.sectionPadding], ['gutter', r.mobile.side]].filter(q => q[1]).map(([k, v]) => `    ${k}: ${v}px`));
+  const motion = touch?.motion ?? {}; if (Object.keys(motion).length) { rows.push('motion:'); for (const [k, m] of Object.entries(motion)) rows.push(`  ${k}:`, `    duration: ${m.duration}ms`, `    delay: ${m.delay ?? 0}ms`, `    timingFunction: ${m.easing}`); }
+  if (t.button) rows.push('components:', '  button-primary:', `    backgroundColor: "${t.button.background}"`, `    textColor: "${t.button.color}"`, ...(t.type['button.label'] ? ['    typography: "{typography.button-label}"'] : []), ...(t.radius.button ? ['    rounded: "{rounded.button}"'] : []), `    padding: ${t.button.padding}`, `    height: ${t.button.height}px`);
+  return [...rows, '---'];
+}
+
+/** The same values as CSS variables. */
+export function variables(t, touch) {
+  const rows = [], add = (name, value) => value !== null && value !== undefined && rows.push(`  --${flat(name)}: ${value};`), fluid = (r, k = r.standIn?.fontSize ?? r.fontSize) => { if (!k.mobile || k.mobile === k.desktop) return `${k.desktop}px`; const slope = (k.desktop - k.mobile) / (1440 - 390), [low, high] = [k.mobile, k.desktop].sort((a, b) => a - b); return `clamp(${low}px, ${+(k.mobile - slope * 390).toFixed(1)}px + ${+(slope * 100).toFixed(2)}vw, ${high}px)`; };
+  for (const [k, c] of Object.entries(t.colors)) add(k, c.value); for (const [k, r] of Object.entries(t.type)) add(`size.${k}`, fluid(r)); for (const [k, v] of Object.entries(t.radius)) add(`radius.${k}`, px(v));
+  for (const [k, d] of Object.entries(t.depth)) if (d.css.startsWith('box-shadow: ')) add(k, d.css.slice(12, -1)); const r = t.room; add('container', `${r.container}px`); const between = (a, b) => a && b && a !== b ? `clamp(${Math.min(a, b)}px, ${+(Math.min(a, b) - Math.abs(b - a) / 1050 * 390).toFixed(1)}px + ${+(Math.abs(b - a) / 10.5).toFixed(2)}vw, ${Math.max(a, b)}px)` : `${b ?? a}px`;
+  if (r.desktop.sectionPadding) add('section', between(r.mobile?.sectionPadding, r.desktop.sectionPadding)); if (r.desktop.side) add('gutter', between(r.mobile?.side, Math.min(r.desktop.side, 80)));
+  for (const [k, m] of Object.entries(touch?.motion ?? {})) { add(`time.${k}`, `${m.duration}ms`); add(`ease.${k}`, m.easing); } return `:root {\n${rows.join('\n')}\n}`;
+}
+
+const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map(r => `| ${r.join(' | ')} |`)].join('\n');
+/** The whole file. `touch` is what the pointer pass found, or null. */
+export function designFile({ host, tokens: t, touch = null }) {
+  const two = r => r.fontSize.mobile && r.fontSize.mobile !== r.fontSize.desktop ? `${r.fontSize.desktop} / ${r.fontSize.mobile}` : `${r.fontSize.desktop}`, weak = t.contrast.filter(c => !c.passes), r = t.room;
+  const fonts = t.fonts.filter(f => f.share > .005).map(f => f.licence === 'open' ? `- **${f.family}** is free. ${Math.round(f.share * 100)}% of the text.` : `- **${f.family}** ${f.licence === 'paid' ? 'needs a licence' : f.licence === 'system' ? 'comes with an operating system and may not be served to visitors' : 'has an unknown licence: treat it as not yours'}. ${Math.round(f.share * 100)}% of the text. ${f.use.length ? `Free fonts of the same width: ${f.use.map(u => `**${u.name}** (size x${u.size}, ${u.close})`).join(', ')}. [Load ${f.use[0].name}](${googleLink(f.use[0].name, f.weights.map(w => Math.round(w / 100) * 100))})` : 'No free font of the same width is known.'}`);
+  const recipes = Object.entries(t.depth);
+  return list([
+    ...front(host, t, touch), '', `# Design system, measured on ${host}`, '',
+    `This is how ${host} is built, in numbers. **Take the jobs, the steps between them and the proportions. Replace every hue, font, word and picture with your own.** Never load its font files.`, '',
+    '## Overview', '', `A ${t.mode} page.`, ...character(t).map(s => `- ${s}`), '',
+    '## Colors', '', 'Every color by the job it does. Keep the job and the contrast, change the hue.', '', table(['Job', 'Value', 'Hue', 'Where'], Object.entries(t.colors).map(([k, c]) => [`\`${k}\``, `\`${c.value}\``, c.hue, c.why])), '',
+    '### Contrast', '', table(['Text', 'On', 'Ratio', 'Needs', ''], t.contrast.map(c => [`\`${c.text}\``, `\`${c.on}\``, c.ratio, c.needs, c.passes ? 'passes' : '**too weak**'])), '', weak.length ? `The reference itself is too weak in ${weak.length} place${weak.length > 1 ? 's' : ''}. Do not copy that: your page is held to 4.5 to 1, and 3 to 1 for large type.` : 'Every pair is strong enough. Keep it that way.', '',
+    '## Typography', '', table(['Job', 'Font', 'Size, desktop / phone', 'Weight', 'Line', 'Tracking', 'Characters a line', 'Set yours as'], Object.entries(t.type).map(([k, v]) => [`\`${k}\`, ${TYPE[k]}`, v.fontFamily, two(v), v.fontWeight, v.lineHeight.desktop, v.letterSpacing + (v.textTransform !== 'none' ? `, ${v.textTransform}` : ''), v.charactersPerLine ?? 'one line', v.standIn ? `${v.standIn.fontFamily} ${v.standIn.fontSize.desktop}${v.standIn.fontSize.mobile && v.standIn.fontSize.mobile !== v.standIn.fontSize.desktop ? ` / ${v.standIn.fontSize.mobile}` : ''}, ${v.standIn.fontWeight}, ${v.standIn.letterSpacing}` : 'as it is'])), '',
+    ...fonts, '', 'The sizes and tracking under "Set yours as" were worked out from the measured width of both fonts, so a headline of the same length breaks in the same place. With another font, compare one headline by eye.', '',
+    '## Layout', '', `- Content is ${r.container}px wide${r.desktop.side ? `, with ${r.desktop.side}px at the sides on a 1440 screen` : ''}${r.mobile?.side ? ` and ${r.mobile.side}px on a phone` : ''}.`, r.desktop.sectionPadding && `- Room above and below a section: ${r.desktop.sectionPadding}px${r.mobile?.sectionPadding ? `, on a phone ${r.mobile.sectionPadding}px` : ''}.`, `- Columns, section by section: ${r.columns.map(c => c ?? '-').join(', ')}${r.columnsMobile ? `. On a phone: ${r.columnsMobile.map(c => c ?? '-').join(', ')}` : ''}.`, r.gridGap && `- Gap between columns: ${r.gridGap}px.`, r.cardPadding && `- Cards have ${r.cardPadding}px of padding, ${Math.round(r.cardPaddingRatio * 100)}% of their width.`, r.base && `- Most distances are multiples of ${r.base}px.`, '',
+    '## Elevation & Depth', '', recipes.length ? recipes.map(([k, d]) => `- \`${k}\`, ${d.seen} time${d.seen > 1 ? 's' : ''}: \`${d.css}\``).join('\n') : 'Flat. No shadows, no gradients.', '',
+    '## Shapes', '', Object.keys(t.radius).length ? Object.entries(t.radius).map(([k, v]) => `- ${upper(k)}: ${v >= 999 ? 'fully round' : `${v}px`}`).join('\n') : 'Every corner is square.', '',
+    ...(touch ? ['## Motion & Micro-interactions', '', ...(touch.lines.length ? touch.lines.map(l => `- ${l}`) : ['Nothing on the page answers the pointer.']), '', 'The full list with CSS is in interactions.md. Scroll motion is in the section files. Honor `prefers-reduced-motion`.', ''] : []),
+    ...(t.button ? ['## Components', '', `- **Main button**: \`${t.button.background}\` with \`${t.button.color}\`, ${t.button.height}px high, padding ${t.button.padding}, ${t.button.radius >= 999 ? 'fully round' : t.button.radius ? `corners ${t.button.radius}px` : 'square corners'}.`, ''] : []),
+    "## Do's and Don'ts", '', '- Do use `accent.primary` for the one thing you want pressed. It is rare here, and that is why it works.', `- Do keep the steps between text colors: ${['text.primary', 'text.secondary', 'text.muted'].filter(k => t.colors[k]).map(k => `\`${k}\``).join(', ')}.`, t.depth['gradient.mesh'] || t.depth['glow.blurred'] || t.depth['gradient.spotlight'] ? "- Do keep light effects where the reference has them. Don't add more." : "- Don't add glows or gradients. The reference has none.", t.colors['bg.glass'] ? `- Don't frost more than the ${t.colors['bg.glass'].why.includes('blurs') ? 'one bar that is frosted here' : 'bar'}.` : "- Don't use frosted glass. The reference has none.", "- Don't add a small label above every headline unless `label.eyebrow` is listed here.", '',
+    '## Ready to paste', '', 'Swap the colors first. The rest can stay.', '', '```css', variables(t, touch), '```', '',
+  ].filter(q => q !== undefined && q !== false && q !== null && q !== 0).map(q => q === '' ? '' : q)).replace(/\n{3,}/g, '\n\n') + '\n';
+}

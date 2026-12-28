@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Layers</title><style>
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 sans-serif;color:#111;background:#fff}
+#bar{position:fixed;top:0;left:0;right:0;height:60px;background:#eee;z-index:5}#bar a{color:rgb(120,120,120);margin:18px;display:inline-block}#bar a.on{color:rgb(220,0,60)}
+.dimmer{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}
+.toasts{position:fixed;bottom:0;left:0;right:0;height:30px;list-style:none;padding:0;pointer-events:none;z-index:9}
+.hidden{position:fixed;bottom:40px;left:20px;width:300px;height:50px}.hidden div{opacity:0}
+#lines{position:absolute;left:300px;top:18px;height:24px;overflow:hidden}#lines div{transition:transform .25s ease-out}#lines p{height:24px;line-height:24px}
+section{position:relative;padding:120px 160px;height:900px}
+.hero{z-index:2;height:900px;background:linear-gradient(#ddf 50%,transparent 50%)}.pulled{margin-top:-400px;height:1000px;background:#fafafa;padding-top:480px;z-index:1}
+.card{width:420px;height:160px;background:#fc6;opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s ease}.card.in{opacity:1;transform:none}
+.phone{width:240px;height:320px;background:#39c;transform:translateY(-122px)}.zoom{position:absolute;left:640px;top:120px;width:240px;height:320px;background:#9c3;transform:scale(.4)}
+figure{display:flex;gap:12px;width:600px;min-height:60px;background:#222;color:#eee;font:14px/20px monospace;padding:16px}.numbers{width:30px;color:#999}
+</style></head><body><div id="content">
+<div class="dimmer"></div>
+<nav id="bar"><a>One</a><a id="mark">Four</a><div id="lines"><div><p>First</p><p>Second</p><p>Third</p><p>Fourth</p></div></div></nav>
+<section class="hero"><h1>Hero</h1></section>
+<section class="pulled"><div class="card"></div></section>
+<section><h2>Words</h2><p>Nothing moves here.</p></section>
+<section id="four"><div class="card"></div></section>
+<section><div class="phone"></div></section>
+<section><figure><div class="numbers"></div><code></code></figure></section>
+<section><div class="zoom"></div></section>
+<section><h2>The end</h2></section>
+</div><ol class="toasts" aria-label="Notifications"></ol><div class="hidden"><div>Only for later</div></div>
+<script>
+const io = (el, fn) => new IntersectionObserver((list, me) => { if (list.some(e => e.isIntersecting)) { me.disconnect(); fn(); } }, { threshold: .1 }).observe(el);
+document.querySelectorAll('.card').forEach(c => io(c, () => c.classList.add('in')));
+// The menu shows where you are, by section, not by a share of the page.
+const four = document.getElementById('four'), mark = document.getElementById('mark'), parts = [...document.querySelectorAll('section')], list = document.querySelector('#lines div');
+// It also goes up one line at the third, fifth and seventh section. That is three timed moves, not one that follows the scroll.
+const menu = () => { mark.classList.toggle('on', four.getBoundingClientRect().top < innerHeight / 2); list.style.transform = `translateY(${-24 * [2, 4, 6].filter(i => parts[i].getBoundingClientRect().top < 100).length}px)`; };
+// Both snap into place once, then drift while they cross the screen: one by 14px, one by a few hundredths of its size.
+const phone = document.querySelector('.phone'), zoom = document.querySelector('.zoom'), on = new Set();
+const across = el => Math.min(1, Math.max(0, 1 - (el.parentElement.getBoundingClientRect().top + 120) / innerHeight));
+const drift = () => { const p = across(phone), q = across(zoom); if (on.has(phone)) phone.style.transform = `translateY(${(14 * p).toFixed(1)}px)`; if (on.has(zoom)) zoom.style.transform = `scale(${1 + .06 * q})`; };
+[phone, zoom].forEach(el => io(el, () => { on.add(el); drift(); }));
+addEventListener('scroll', () => { menu(); drift(); }); menu();
+// An editor that fills itself: the code and its line numbers arrive together.
+io(document.querySelector('figure'), () => setTimeout(() => { for (let i = 1; i <= 14; i++) { document.querySelector('.numbers').append(Object.assign(document.createElement('div'), { textContent: i })); document.querySelector('code').append(Object.assign(document.createElement('div'), { textContent: 'const line' + i + ' = true' })); } }, 150));
+</script></body></html>

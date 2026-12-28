@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Craft</title><style>
+/* A page whose design system is known, so the scan can be asked about it. */
+:root{color-scheme:dark}*{box-sizing:border-box;margin:0}body{background:#0b0b0d;color:#f4f3f0;font:400 17px/1.6 Georgia,serif;letter-spacing:0}
+header{position:sticky;top:0;z-index:5;height:64px;display:flex;align-items:center;gap:28px;padding:0 120px;background:rgba(11,11,13,.6);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08)}
+header a{color:#a5a29b;font:500 14px/1 Arial,sans-serif;text-decoration:none}main{max-width:1200px;margin:0 auto}section{padding:120px 0}
+h1{font:400 72px/1.02 Georgia,serif;letter-spacing:-.03em;max-width:12em}h2{font:400 44px/1.1 Georgia,serif;letter-spacing:-.02em;margin-bottom:40px}h3{font:600 20px/1.3 Georgia,serif}
+.lead{font-size:22px;line-height:1.5;color:#a5a29b;max-width:34em;margin:24px 0 36px}p{max-width:36em}.quiet{color:#6d6a64;font-size:14px}
+.eyebrow{font:500 12px/1 "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase;color:#a5a29b;margin-bottom:16px}
+.cta{display:inline-block;background:#e98a63;color:#140c08;font:600 15px/1 Arial,sans-serif;padding:16px 26px;border-radius:999px;border:0;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.card{background:#16161a;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:32px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 48px -20px rgba(0,0,0,.6)}
+.light{background:#f4f3f0;color:#0b0b0d;margin:0 -120px;padding:120px}canvas{display:block;width:100%;height:480px}.stage{position:relative}
+@media(max-width:600px){header{padding:0 20px}main{padding:0 20px}h1{font-size:40px}h2{font-size:30px}section{padding:72px 0}.grid{grid-template-columns:1fr}.light{margin:0 -20px;padding:72px 20px}}
+</style></head><body>
+<header><a href="#a">Work</a><a href="#b">Method</a></header><main>
+<section id="a"><p class="eyebrow">Since the first boat</p><h1>A quiet page with known values inside</h1><p class="lead">This lead paragraph is set in a larger size than the running text, and it is long enough to wrap over two lines.</p><a class="cta" href="#b">Book a cabin</a></section>
+<section id="b"><p class="eyebrow">What you get</p><h2>Three cards on one surface</h2><div class="grid"><div class="card"><h3>First card</h3><p>Running text inside a card, long enough to be read as a paragraph of the page.</p></div><div class="card"><h3>Second card</h3><p>Running text inside a card, long enough to be read as a paragraph of the page.</p></div><div class="card"><h3>Third card</h3><p>Running text inside a card, long enough to be read as a paragraph of the page.</p></div></div></section>
+<section id="c"><h2>Light that drifts</h2><div class="stage"><canvas id="glow" width="600" height="240"></canvas></div><p class="quiet">The quietest line of the page, small and dim, but still long enough to count.</p></section>
+<section id="d" class="light"><h2>The light side</h2><p>Dark words on a light ground, so that the page has an inverse side to be found by the scan.</p></section>
+</main><script>
+const c=document.getElementById('glow'),x=c.getContext('2d');let t=0;(function draw(){t+=.02;x.fillStyle='#0b0b0d';x.fillRect(0,0,600,240);for(const [i,h] of ['#24314f','#7a4a63'].entries()){const cx=300+Math.cos(t+i*2)*180,g=x.createRadialGradient(cx,120,0,cx,120,170);g.addColorStop(0,h);g.addColorStop(1,'rgba(11,11,13,0)');x.fillStyle=g;x.fillRect(0,0,600,240)}requestAnimationFrame(draw)})();
+</script></body></html>

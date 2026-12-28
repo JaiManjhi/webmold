@@ -1,0 +1,31 @@
+node_modules/
+
+# Scans and films show someone else's site. They never go into this repository.
+.webmold/
+.reference/
+test/results/
+*.mp4
+*.webm
+*.mjpeg
+# Our own film of two made-up brands
+!docs/compare.mp4
+!site/compare.mp4
+
+# Local sites and experiments
+/*-demo/
+/v2-*/
+/corvane-lab/
+/noctave/
+/ostrel/
+/showcase/
+
+# What `webmold init` writes into a project
+.claude/
+.cursor/
+.agents/
+
+.env*
+*.log
+*.tgz
+.DS_Store
+Thumbs.db

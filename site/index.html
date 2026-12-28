@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebMold: the motion check and proof video for AI-built websites</title>
+<meta name="description" content="Keep the motion. Swap the brand. See the proof. A local tool and a skill for Claude Code, Cursor and Codex.">
+<meta property="og:title" content="Keep the motion. Swap the brand. See the proof.">
+<meta property="og:image" content="compare.jpg">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@84,500..650&family=Martian+Mono:wdth,wght@87.5,300..500&family=Schibsted+Grotesk:wght@400..600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="bar" data-part="The header folds into a bar">
+  <span class="plate" data-part="The bar behind the header"></span>
+  <a class="logo" href="#top" aria-label="WebMold, back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19C12 19 10 5 20 5"/><circle cx="20" cy="5" r="2.5"/></svg>webmold</a>
+  <nav aria-label="Main"><a href="#how" data-part="A menu link lights up">How it works</a><a href="#motion" data-part="A menu link lights up">Motion report</a><a href="#commands" data-part="A menu link lights up">Commands</a><a href="#numbers" data-part="A menu link lights up">Numbers</a></nav>
+  <button class="cta" data-copy="npx webmold init"><span>Copy install</span></button>
+</header>
+
+<main id="main">
+<section class="hero">
+  <h1>Keep the motion. <span>Swap the brand.</span> <span>See the proof.</span></h1>
+  <p class="lede">The motion check and proof video for AI-built websites. A local tool, and a skill for Claude Code, Cursor and Codex.</p>
+  <div class="ask">
+    <div class="command"><code>npx webmold init</code><button data-copy="npx webmold init"><span>Copy</span></button></div>
+    <a class="quiet" href="#pair">Scroll both pages yourself</a>
+  </div>
+  <figure class="film" data-part="The film grows to full width">
+    <p class="name"><b>Reference</b> Vesper</p>
+    <div class="reel"><video src="compare.mp4" poster="compare.jpg" muted loop playsinline preload="metadata" aria-label="Two pages scroll side by side. Left, Vesper, a night ferry. Right, Low Cloud, a tea garden. They move the same way. At the end: 24 of 24 scenes match within 5%."></video></div>
+    <p class="name"><b>Your Build</b> Low Cloud</p>
+    <canvas width="900" height="562" aria-hidden="true"></canvas>
+    <p class="name score"><i class="chip good"></i><b>24 of 24 scenes match</b></p>
+  </figure>
+  <div class="caption"><p>Filmed by <code>webmold compare</code>. Vesper and Low Cloud are made-up brands we drew for this page, so this is the easy case. The hard ones are <a href="#numbers">in the numbers</a>.</p><button class="quiet" id="film-toggle">Pause</button></div>
+</section>
+
+<section class="pair" id="pair" data-part="The block both phones are pinned in">
+  <div class="hold" data-part="Both phones hold still">
+    <div class="say">
+      <h2>Scroll. They&nbsp;move&nbsp;together.</h2>
+      <p>Two live pages, not a video. The left one was measured. The right one has other words, other colors and other pictures, and is held to the left one’s numbers.</p>
+      <ol class="scenes" aria-label="How far each moving part of the build is off"></ol>
+      <p class="links"><span>Off by, limit 5%</span><a href="demo/vesper/" target="_blank" rel="noopener">Open Vesper</a><a href="demo/low-cloud/" target="_blank" rel="noopener">Open Low Cloud</a></p>
+    </div>
+    <div class="phones">
+      <figure data-part="The left phone drifts up"><figcaption><b>Reference</b> Vesper</figcaption><div class="phone"><iframe src="demo/vesper/" title="Vesper, the reference page" tabindex="-1" loading="lazy"></iframe></div></figure>
+      <figure data-part="The right phone drifts up"><figcaption><b>Your Build</b> Low Cloud</figcaption><div class="phone"><iframe src="demo/low-cloud/" title="Low Cloud, the build" tabindex="-1" loading="lazy"></iframe></div></figure>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <h2 class="rise" data-part="A heading rises">Measured first. Then built.</h2>
+  <article class="step">
+    <div class="rise" data-part="A step rises"><h3><i>1</i>Scan a page you admire</h3><p>One to two minutes in your own Chrome, at desktop and phone size. You get distances, curves and delays as numbers your agent can read, and a report you can.</p></div>
+    <div class="panel drift" data-part="A panel drifts into place"><header>.webmold/pages/vesper/sections/01.md</header><div class="shot"><img src="pictures/scan.jpg" width="1440" height="760" alt="A map of a ferry route on the Vesper page" loading="lazy"><i class="frame"><b>D7</b></i></div><dl class="notes">
+      <div><dt>D7</dt><dd>1240 × 620</dd><dd>With the scroll: scale 0.8 → 1. From its top is at the bottom of the screen to its top is 20% down the screen</dd></div>
+    </dl></div>
+  </article>
+  <article class="step">
+    <div class="rise" data-part="A step rises"><h3><i>2</i>Your agent builds yours</h3><p>The skill makes it write down the brand before any code, and leave the reference’s words, logo and pictures where they are. Each moving part gets a label. A 15&nbsp;KB player does the moving.</p></div>
+    <div class="panel drift" data-part="A panel drifts into place"><header>index.html</header><div class="shot"><img src="pictures/build.jpg" width="1440" height="760" alt="A map of a tea garden on the Low Cloud page, in the same place and size" loading="lazy"><i class="frame"><b>data-scene="D7 M7"</b></i></div><pre><code>&lt;div class="window" <mark>data-scene="D7 M7"</mark>&gt;…&lt;/div&gt;
+
+&lt;script src="player.js" data-motion="motion.json"&gt;&lt;/script&gt;</code></pre></div>
+  </article>
+  <article class="step">
+    <div class="rise" data-part="A step rises"><h3><i>3</i>Check it. Then film it.</h3><p>The check scrolls both pages and says what is off, and by how much. Here we broke two parts of Low Cloud on purpose. At the same place in the scroll, its map is already too wide.</p></div>
+    <div class="panel drift" data-part="A panel drifts into place"><header>webmold check</header><div class="shot off"><img src="pictures/check-reference.jpg" width="1440" height="330" alt="The map on Vesper at scroll 4,000" loading="lazy"><img src="pictures/check-build.jpg" width="1440" height="330" alt="The map on the broken page at scroll 4,000, already too wide" loading="lazy"><i class="edge"></i><b>Vesper, scale 0.91</b><b>Broken, scale 0.95</b></div><div class="result"><p><b>22 of 24 scenes match</b></p><ul>
+      <li><i>FAIL</i><code>D7</code><span>Follows the scroll: average error 24.3% while moving and 29.4% at rest, limit 5%</span></li>
+      <li><i>FAIL</i><code>D12</code><span>Plays on time: 3 of 3 parts: its curve is 7.7% off, limit 5%</span></li></ul></div></div>
+  </article>
+</section>
+
+<section class="motion" id="motion">
+  <div class="head"><h2 class="rise" data-part="A heading rises">This page, measured.</h2><p class="rise" data-part="A paragraph rises">We ran <code>webmold scan</code> on the page you are reading. Every bar is something that moves here. The orange line is you.</p></div>
+  <div class="report" data-part="The report rises"><p class="wait">The scan of this page did not load.</p></div>
+</section>
+
+<section class="commands" id="commands">
+  <h2 class="rise" data-part="A heading rises">Four commands.</h2>
+  <div class="desk rise" data-part="The terminal rises"><div class="list" role="tablist" aria-label="Commands"></div><div class="screen" role="tabpanel" aria-live="polite"></div></div>
+</section>
+
+<section class="numbers" id="numbers">
+  <h2 class="rise" data-part="A heading rises">The numbers, including the&nbsp;bad&nbsp;ones.</h2>
+  <div class="rows"></div>
+  <div class="scored">
+    <div class="rise" data-part="The scored list rises"><h3><i class="chip good"></i>What is scored</h3><ul><li>How far, where and along which curve each part moves, within 5%</li><li>Waits between parts, within 0.12 seconds</li><li>What stays on screen, what holds still, and for how long</li><li>Desktop and phone, each on its own</li></ul></div>
+    <div class="rise" data-part="The unscored list rises" style="--i:1"><h3><i class="chip"></i>What is not</h3><ul><li>Layout, color, type and words. That part is taste, and yours</li><li>Loops, self-running demos and small drawings. Listed, not promised</li><li>3D, canvas and video. They can’t be molded, so you get a brief for something of your own</li></ul></div>
+  </div>
+</section>
+
+<section class="cost" id="cost">
+  <p class="price rise" data-part="The price rises">₹0</p>
+  <div class="rise" data-part="The cost text rises" style="--i:1"><h2>There is no server to pay for.</h2><p>WebMold runs on your computer, in the Chrome or Edge you already have, driven by the coding agent you already pay for. No account, no fee per page, no key to paste. It needs Node 22 or newer.</p></div>
+</section>
+
+<section class="faq" id="questions">
+  <h2 class="rise" data-part="A heading rises">Questions</h2>
+  <div class="list rise" data-part="The questions rise">
+    <details><summary>Am I allowed to rebuild someone’s page?</summary><p>Learn from how a page is built and how it moves. Leave its words, name, logo, pictures, videos and fonts where they are. The skill tells your agent so, and the check points out sentences, pictures and the brand name if they were left behind. This is not legal advice.</p></details>
+    <details><summary>Will it read every site?</summary><p>No. On five sites it had never seen, it proved 37 of 57 moving parts. Pages drawn on a canvas or in 3D can’t be molded at all. The report says in plain words what it could not read. Look at the reference yourself, too.</p></details>
+    <details><summary>Does a full score mean a perfect copy?</summary><p>No. It means the motion matches. A page can score 24 of 24 and still look like nobody chose anything. The skill has rules against that, but nothing measures it.</p></details>
+    <details><summary>What leaves my computer?</summary><p>Nothing goes to us, because there is no “us” to send it to. Your own Chrome opens the reference like any visitor. Your coding agent reads the scan the way it reads your other files.</p></details>
+    <details><summary>What ends up in my website?</summary><p>Your page, one 15&nbsp;KB script without dependencies, and one file with the numbers. Take the labels out and it is still a normal page.</p></details>
+    <details><summary>Can I film two pages without a scan?</summary><p>Yes. <code>webmold compare</code> takes any two addresses. The film then says “Not scored” where the score would be.</p></details>
+  </div>
+</section>
+
+<section class="last">
+  <h2 class="rise" data-part="A heading rises">Pick a page you admire.</h2>
+  <div class="ask rise" data-part="The command rises" style="--i:1"><div class="command"><code>npx webmold init</code><button data-copy="npx webmold init"><span>Copy</span></button></div></div>
+</section>
+</main>
+
+<footer>
+  <div class="cols">
+    <a class="logo" href="#top" aria-label="WebMold, back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19C12 19 10 5 20 5"/><circle cx="20" cy="5" r="2.5"/></svg>webmold</a>
+    <div><h3>The tool</h3><a href="#how">How it works</a><a href="#commands">Commands</a><a href="#cost">Cost</a><a href="#questions">Questions</a></div>
+    <div><h3>The proof</h3><a href="#numbers">Numbers</a><a href="#motion">Motion report</a><a href="compare.mp4">The film</a></div>
+    <div><h3>The demo pages</h3><a href="demo/vesper/">Vesper</a><a href="demo/low-cloud/">Low Cloud</a></div>
+  </div>
+  <div class="fine"><p>MIT licensed. © 2026 The WebMold authors</p><p>Vesper and Low Cloud do not exist.</p></div>
+</footer>
+<p class="said" role="status"></p>
+<script src="site.js" type="module"></script>
+</body>
+</html>

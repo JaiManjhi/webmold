@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Known answers: softened scroll motion</title>
+<style>
+body{margin:0;font:18px/1.5 sans-serif;background:#fff;color:#111}section{position:relative;min-height:1000px;padding:80px 60px;box-sizing:border-box}
+#words{font-size:56px;width:700px}#words span,#timed span,#mixed span{display:inline-block;margin-right:14px}
+#words span{opacity:.1;filter:blur(3px);transition:opacity .2s ease-out,filter .2s ease-out}
+#lerp{width:300px;height:200px;background:#c4552d}
+#timed{font-size:56px;width:700px}#timed span{opacity:0;transition:opacity .2s ease-out}
+#mixed{font-size:56px;width:900px}#mixed span{opacity:0}
+#added{width:500px;height:200px}#added p{margin:0;height:60px;background:#cde}
+#list{list-style:none;padding:0;width:500px}#list li{height:60px;margin:0 0 10px;background:#246;opacity:.3;transition:opacity .4s}
+#ghost{width:300px;height:100px;background:#850;opacity:0}
+</style>
+<section><h1>One</h1></section>
+<section><div id="words"></div></section>
+<section><div id="lerp"></div></section>
+<section><div id="timed"></div></section>
+<section><div id="mixed"></div></section>
+<section><div id="added"></div></section>
+<section><ul id="list"><li></li><li></li><li></li></ul></section>
+<section><div id="ghost"></div></section>
+<section><p id="count"><b><i>0</i>+</b> things fixed this year</p></section>
+<section><h2>End</h2></section>
+<script>
+const fill = (el, text) => el.replaceChildren(...text.split(' ').map(w => Object.assign(document.createElement('span'), { textContent: w })));
+const seen = (el, margin, fn) => new IntersectionObserver((e, o) => { if (e.some(q => q.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: `0px 0px -${margin}% 0px` }).observe(el);
+const clamp = p => Math.max(0, Math.min(1, p));
+// Every word follows the scroll, but each bit of scroll is softened by a transition of 200ms. This is not a timed reveal.
+fill(words, 'Every word here follows your hand');
+const follow = () => { const p = (innerHeight * .8 - words.getBoundingClientRect().top) / (innerHeight * .5), n = words.children.length; [...words.children].forEach((w, i) => { const q = clamp(p * n - i); w.style.opacity = .1 + .9 * q; w.style.filter = `blur(${3 - 3 * q}px)`; }); };
+addEventListener('scroll', follow); follow();
+// This one trails behind the scroll by a script of its own.
+let now = 0; (function trail() { const r = lerp.parentElement.getBoundingClientRect(), goal = 300 * clamp((innerHeight - r.top) / (innerHeight + r.height)); now += (goal - now) * .12; if (Math.abs(goal - now) < .05) now = goal; lerp.style.transform = `translateX(${now}px)`; requestAnimationFrame(trail); })();
+// The same words and the same 200ms, but set off once and played by the clock. This is a timed reveal.
+fill(timed, 'These words come in once by themselves');
+seen(timed, 25, () => [...timed.children].forEach((w, i) => setTimeout(() => w.style.opacity = 1, i * 80)));
+// Words that come in after random waits: another order on every visit.
+fill(mixed, 'Nobody can say which word will be next in this line');
+seen(mixed, 25, () => [...mixed.children].forEach(w => w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.random() * 1500, fill: 'both', easing: 'ease-out' })));
+// Does not exist until it is needed, then slides in.
+seen(added, 25, () => { const p = document.createElement('p'); added.append(p); const t0 = performance.now(); (function go() { const q = clamp((performance.now() - t0) / 600); p.style.opacity = q; p.style.transform = `translateX(${60 * (1 - q)}px)`; if (q < 1) requestAnimationFrame(go); })(); });
+// A list whose light moves on every two seconds, no matter where you are.
+let lit = 0; const light = () => { [...list.children].forEach((li, i) => { li.style.opacity = i === lit % 3 ? 1 : .3; }); lit++; }; light(); setInterval(light, 2000);
+// A number that counts up once it is seen. No style changes, only the words.
+seen(count, 25, () => { const t0 = performance.now(), n = count.querySelector('i'); (function go() { const q = clamp((performance.now() - t0) / 800); n.textContent = Math.round(12500 * q).toLocaleString('en'); if (q < 1) requestAnimationFrame(go); })(); });
+// Moves while nobody can see it.
+seen(ghost, 25, () => { ghost.style.transform = 'translateX(90px)'; });
+</script>
