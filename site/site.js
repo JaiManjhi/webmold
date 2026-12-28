@@ -31,21 +31,26 @@ if (!calm) drawn.push((y, vh) => {
 });
 const video = $('.film video'), toggle = $('#film-toggle'); let held = calm; const label = () => { toggle.textContent = held ? 'Play' : 'Pause'; }; label();
 new IntersectionObserver(([e]) => { if (e.isIntersecting && !held) video.play().catch(() => { held = true; label(); }); else video.pause(); }, { threshold: .2 }).observe(video);
-/** On a phone the two halves of the film stand below each other: the video shows the left one, this canvas the right one. The closing card is wider than a half, so the film starts over before it. */
-const right = $('.film canvas'), half = right.getContext('2d'); function halve(_, { mediaTime } = {}) { if (small.matches) { half.drawImage(video, 972, 230, 900, 562, 0, 0, 900, 562); if (mediaTime > video.duration - 3.3) video.currentTime = 0; } video.requestVideoFrameCallback(halve); } video.requestVideoFrameCallback?.(halve);
+/** On a phone the two halves of the film stand below each other: the video shows the left one, this canvas the right one. */
+const right = $('.film canvas'), half = right.getContext('2d'); function halve() { if (small.matches) half.drawImage(video, 938, 0, 926, 578, 0, 0, 926, 578); video.requestVideoFrameCallback(halve); } video.requestVideoFrameCallback?.(halve);
 toggle.addEventListener('click', () => { held = !held; label(); if (held) video.pause(); else video.play(); });
 
 // ---------- the live pair ----------
-/** What moves on the phone version of Vesper, where on its page, and how far the build is off. The numbers are the check's own. */
-const PARTS = [['M1', 'The header stays', 0, 1, 0], ['M3', 'The sun lags behind', 0, .155, 0], ['M4', 'The headline lags behind', 0, .155, 0], ['M5', 'Far hills', 0, .155, 0], ['M6', 'Near hills', 0, .155, 0], ['M11', 'Three lines fade in, one by one', .08, .17, .1], ['M2', 'The picture holds still', .246, .555, 0], ['M9', 'The first step hands over', .33, .4, 1.9], ['M10', 'The second step hands over', .45, .52, .3], ['M7', 'The map grows', .578, .702, .1], ['M12', 'Three cards fade in', .737, .83, .3], ['M8', 'The name rises', .93, 1.01, .2]];
-const pair = $('.pair'), list = $('.scenes'), frames = all('.phone iframe'); list.innerHTML = PARTS.map(([id, name, , , off]) => `<li data-part="A line of the list lights up"><code>${id}</code><span>${name}</span><i>${off.toFixed(1)}%</i></li>`).join('');
+/** What moves on the phone version of Corvane, where on its page, and how far Ostrel is off. The numbers are the check's own. */
+const PARTS = [['M1', 'The header stays', 0, 1, 0], ['M6', 'The opening holds still', 0, .24, 0], ['M8', 'The dial turns', 0, .24, .7], ['3D', 'The heart, and the tool', 0, .873, 'not scored'], ['M16', 'The first note hands over', .07, .11, .6], ['M17', 'The second note hands over', .15, .19, .3], ['M9', 'Side lines grow down', .288, .464, 2.4], ['M10', 'Side lines grow up', .288, .464, 0], ['M7', 'The drawing holds still', .553, .873, 0], ['M11', 'Four status bars, M11 to M14', .906, 1, 'other data']];
+/** Both pages have the same scenes, but Ostrel's tool is taller than the heart, so its page is a little longer. The scroll goes from scene to scene, so both are always at the same one. */
+const stops = new Map(), measure = f => { const w = f.contentWindow, d = f.contentDocument, end = d ? d.documentElement.scrollHeight - w.innerHeight : 0; stops.delete(f); if (end > 0) stops.set(f, [0, ...all('main > section + section, .process', d).map(e => Math.min(end, e.getBoundingClientRect().top + w.scrollY)), end]); };
+const across = (from, to, y) => { const i = Math.max(0, from.findIndex((v, k) => y <= from[k + 1])), long = from[i + 1] - from[i]; return to[i] + (long ? (y - from[i]) / long : 0) * (to[i + 1] - to[i]); };
+const pair = $('.pair'), list = $('.scenes'), frames = all('.phone iframe'); list.innerHTML = PARTS.map(([id, name, , , off]) => `<li data-part="A line of the list lights up"><code>${id}</code><span>${name}</span><i>${off.toFixed ? `${off.toFixed(1)}%` : off}</i></li>`).join('');
 const size = () => { const wide = document.documentElement.clientWidth; $('.phones').style.setProperty('--scale', small.matches ? ((wide - 66) / 2 / 390).toFixed(4) : Math.min(.8, (innerHeight - 170) / 844, wide * .52 / 806).toFixed(4)); }; size(); addEventListener('resize', size);
 drawn.push((y, vh) => {
   const r = pair.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return; const p = clamp(-r.top / (r.height - vh));
-  for (const f of frames) { const w = f.contentWindow, d = f.contentDocument?.documentElement; if (d) w.scrollTo(0, p * (d.scrollHeight - w.innerHeight)); }
+  const lead = stops.get(frames[0]); for (const f of frames) { const own = stops.get(f); if (own) f.contentWindow.scrollTo(0, lead ? across(lead, own, p * lead.at(-1)) : p * own.at(-1)); }
   const now = PARTS.map(([, , a, b]) => p >= a && p <= b), last = now.lastIndexOf(true); all('li', list).forEach((li, i) => li.classList.toggle('now', small.matches ? i === last : now[i]));
 });
-frames.forEach(f => f.addEventListener('load', ask));
+/** The pages show every scene to the graphics chip once while they load, and scroll back. After that they take the place the visitor is at. */
+frames.forEach(f => f.addEventListener('load', () => { const page = f.contentDocument?.documentElement, ready = () => { measure(f); ask(); }; ready(); if (page) new MutationObserver(ready).observe(page, { attributes: true, attributeFilter: ['class'] }); }));
+addEventListener('resize', () => { frames.forEach(measure); ask(); });
 
 // ---------- the scan of this page ----------
 const STATE = { good: ['good', 'Proven ≤5%'], open: ['open', 'Not proven'], later: ['', 'Not scored'], never: ['never', 'Unmoldable'] };
@@ -76,7 +81,7 @@ get('page').then(report).catch(() => {});
 
 // ---------- the four commands ----------
 get('runs').then(runs => {
-  const list = $('.desk .list'), screen = $('.screen'), tint = line => safe(line).replace(/^ok\b/, '<b class="ok">ok</b>').replace(/^\d+ of \d+ .*$/, '<b>$&</b>');
+  const list = $('.desk .list'), screen = $('.screen'), tint = line => safe(line).replace(/^ok\b/, '<b class="ok">ok</b>').replace(/^(FAIL|!)/, '<b class="no">$1</b>').replace(/^(\d+ of \d+ |Motion |Craft |Interactions ).*$/, '<b>$&</b>');
   list.innerHTML = runs.map((r, i) => `<div class="row"><button role="tab" id="tab-${i}"><code>npx <b>${safe(r.command)}</b></code><small>${safe(r.what)}</small></button><button class="copy" data-copy="npx ${safe(r.command)}" aria-label="Copy npx ${safe(r.command)}"><span>Copy</span></button></div>`).join('');
   const rows = all('.row', list), show = n => { rows.forEach((r, i) => { r.classList.toggle('on', i === n); const t = $('[role=tab]', r); t.ariaSelected = i === n; t.tabIndex = i === n ? 0 : -1; }); screen.setAttribute('aria-labelledby', `tab-${n}`); screen.innerHTML = `<pre>${runs[n][small.matches ? 'narrow' : 'output'].map((l, i) => `<span style="--n:${i}">${i ? tint(l) : `<b>${safe(l)}</b>`}</span>`).join('')}</pre>`; };
   rows.forEach((r, i) => $('[role=tab]', r).addEventListener('click', () => show(i)));
@@ -85,7 +90,7 @@ get('runs').then(runs => {
 
 // ---------- the numbers: one tick for every scene or test ----------
 const COUNTS = [
-  { big: '93', of: '/93', yes: 93, all: 93, text: '<b>Automatic tests pass.</b> They run WebMold on pages we wrote ourselves, where we know the right answer.' },
+  { big: '160', of: '/161', yes: 160, all: 161, text: '<b>Automatic tests passed in the last full run.</b> They try WebMold on pages we wrote ourselves, where we know the right answer. The one that failed times an opening fold, and is 30 milliseconds off now and then.' },
   { big: '89', of: '%', yes: 281, all: 315, text: '<b>281 of 315 moving parts proven</b> on the 14 sites we practiced on. Good, but we had seen them before.' },
   { big: '65', of: '%', yes: 37, all: 57, text: '<b>37 of 57 proven</b> on the last five sites it had never seen. Expect this one, not the one above.' },
   { big: '3', of: '', yes: 0, all: 3, text: '<b>Three moving parts were missed without a warning</b> on those five sites: one small button, counted at both sizes, and the arrow bar of a gallery. We look for these first, because a tool that is wrong and quiet is worse than one that is wrong.' },
