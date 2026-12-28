@@ -3,3 +3,8 @@
 *.png binary
 *.webp binary
 *.mp4 binary
+
+# Left out of archives, so an install from GitHub stays small
+docs export-ignore
+site export-ignore
+test export-ignore

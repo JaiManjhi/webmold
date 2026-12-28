@@ -2,9 +2,9 @@
 
 **Keep the motion. Swap the brand. See the proof.**
 
-[![Vesper, a night ferry, on the left. Low Cloud, a tea garden, on the right. Both at the same place in the scroll. 24 of 24 scenes match.](docs/compare.jpg)](docs/compare.mp4)
+<img src="docs/two-brands.webp" width="100%" alt="Two pages scroll side by side with the same moves. Left, Corvane Lab, which prints human organs, in blue. Right, Ostrel Tap, a tool that finds faults on circuit boards, in green.">
 
-<sub>Both brands are made up, and we drew both pages ourselves. That makes this the easy case. The hard ones are under [Limits](#limits).</sub>
+<sub>**One layout, two brands.** Corvane(Lab) prints organs. Ostrel(Tap) finds faults on circuit boards. Same scroll and same moves, with another product, other pictures, colors and words. Both brands are made up. The layout was learned from a design video that is not ours.</sub>
 
 The motion check and proof video for AI-built websites. Your coding agent reads how a page is built, how it answers a visitor and how it moves, then builds yours with your own brand, words and pictures. WebMold measures both pages and films them side by side.
 
@@ -43,7 +43,11 @@ It runs on your computer, with the Chrome or Edge you already have and Node 22 o
 - **A new object gets new proportions,** and backgrounds are checked so they do not tell the old brand's story.
 - **A video works too.** The skill has its own path for a page you only have as a screen recording.
 
-This part is new. We have tried it on brands we made up, not yet on a real product.
+<img src="docs/noctave.webp" width="100%" alt="Noctave Works, a page for matte black headphones. They glow in front of a planet, a crane lifts them, a truck drives them down a road, and a ship made of mixing desks crosses the sea.">
+
+<sub>**Noctave Works,** made-up headphones, built with the same skill. Structure and motion learned from [unitedcarriers.com](https://unitedcarriers.com). The brand, words, pictures, 3D models and code are ours.</sub>
+
+This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote all three pages, and Ostrel was built from Corvane's page. We recorded these films ourselves. `compare` makes a plainer one, with your scores on it, and those scores were not run on these pages.
 
 ## What a scan leaves you
 

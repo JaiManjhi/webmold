@@ -8,7 +8,6 @@ test/results/
 *.webm
 *.mjpeg
 # Our own film of two made-up brands
-!docs/compare.mp4
 !site/compare.mp4
 
 # Local sites and experiments
