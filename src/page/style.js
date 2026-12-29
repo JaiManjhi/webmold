@@ -9,11 +9,13 @@ export function style({ sections, sample }) {
   const isMedia = e => /^(IMG|VIDEO|CANVAS|PICTURE|IFRAME)$/.test(e.tagName);
   const root = [document.body, document.documentElement].map(e => color(getComputedStyle(e).backgroundColor)).find(c => c[3] > .5) ?? (/dark/.test(getComputedStyle(document.documentElement).colorScheme) ? [18, 18, 18, 1] : [255, 255, 255, 1]);
   const grounds = new Map();
+  /** An underline drawn as a thin gradient is a line, not a surface. */
+  const line = s => /no-repeat/.test(s.backgroundRepeat) && s.backgroundSize.split(',').every(q => /(^| )[0-7](\.\d+)?px/.test(q.trim()));
   /** The solid color behind an element, with every see-through layer mixed in. `sure` is false where a picture or a strong gradient lies behind it. */
   const groundOf = el => {
     if (!el || el === document.documentElement) return { c: root, sure: true };
     if (grounds.has(el)) return grounds.get(el);
-    const s = getComputedStyle(el), own = color(s.backgroundColor), image = s.backgroundImage; let g;
+    const s = getComputedStyle(el), own = color(s.backgroundColor), image = line(s) ? 'none' : s.backgroundImage; let g;
     if (own[3] > .98 && image === 'none') g = { c: own.slice(), sure: true };
     else {
       const up = groundOf(el.parentElement ?? el.getRootNode().host); g = { c: own[3] > .01 ? over(own, up.c) : up.c, sure: up.sure };
@@ -28,7 +30,7 @@ export function style({ sections, sample }) {
     let sure = first === 0 || !list.slice(0, first).some(e => isMedia(e) || color(getComputedStyle(e).backgroundColor)[3] > .5); const top = [];
     for (const e of list.slice(first)) {
       if (from && e !== from && from.contains(e)) continue;
-      const s = getComputedStyle(e), c = color(s.backgroundColor), image = /text/.test(s.webkitBackgroundClip || s.backgroundClip) ? 'none' : s.backgroundImage;
+      const s = getComputedStyle(e), c = color(s.backgroundColor), image = /text/.test(s.webkitBackgroundClip || s.backgroundClip) || line(s) ? 'none' : s.backgroundImage;
       if (isMedia(e) || (e instanceof SVGElement && e.getBoundingClientRect().width > 80)) { sure = false; if (isMedia(e)) break; continue; }
       if (/url\(/.test(image) && !/noise|grain|texture/i.test(image)) sure = false;
       else if (/gradient/.test(image)) { const stops = (image.match(COLOR) ?? []).map(color), l = stops.map(q => light(q[3] > .98 ? q : over(q, c[3] > .5 ? c : [128, 128, 128, 1]))); if (stops.length && stops.every(q => q[3] > .98) && Math.max(...l) - Math.min(...l) < .08) { top.push([0, 1, 2].map(i => stops.reduce((n, q) => n + q[i], 0) / stops.length).concat(1)); break; } if (stops.some(q => q[3] > .06)) sure = false; }
@@ -52,7 +54,7 @@ export function style({ sections, sample }) {
   for (const el of all) {
     if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|SVG|OPTION)$/i.test(el.tagName) || el instanceof SVGElement || ![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue;
     // Headlines are often cut into one element per word or letter. Take the block they belong to.
-    let block = el; for (let n = el, i = 0; n && i < 5 && n !== document.body; n = n.parentElement, i++) if (TEXTY.test(n.tagName) && getComputedStyle(n).fontSize === getComputedStyle(el).fontSize) { block = n; if (/^H[1-6]$/.test(n.tagName)) break; }
+    let block = el; for (let n = el, i = 0; n && i < 5 && n !== document.body; n = n.parentElement, i++) { const q = getComputedStyle(n); if (TEXTY.test(n.tagName) && q.fontSize === getComputedStyle(el).fontSize) { block = n; if (/^H[1-6]$/.test(n.tagName)) break; } if (color(q.backgroundColor)[3] > .5) break; } // a surface of its own, such as a card in a list, ends the block
     if (taken.has(block) || !shown(block)) continue; taken.add(block);
     const box = rect(block), s = getComputedStyle(el), size = px(s.fontSize), words = block.innerText?.trim() ?? ''; if (box[2] < 3 || box[3] < 3 || !words || size < 5) continue;
     const range = document.createRange(); range.selectNodeContents(block); const rows = new Map(); let wide = 0;

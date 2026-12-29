@@ -1,6 +1,6 @@
 // The four commands: what they print and how they end. The work itself is in init.js, scan.js, check.js and compare.js.
-import { existsSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { existsSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Refusal } from './browser.js';
 import { address } from './host.js';
@@ -19,9 +19,15 @@ export async function init() {
   next('Read a page you admire:', 'npx webmold scan <reference-url>'); return 0;
 }
 
+/** A folder means the page inside it. Without this the browser shows a list of files, and the scan reads that. */
+function inside(path) {
+  if (!statSync(path).isDirectory()) return path; const page = join(path, 'index.html');
+  if (!existsSync(page)) throw new Refusal(`There is no index.html in ${path}.`); return page;
+}
+
 export async function scan([url]) {
   if (!url) throw new Refusal('Which page? For example: npx webmold scan linear.app');
-  const { scan } = await import('./scan.js'), whole = existsSync(url) ? pathToFileURL(resolve(url)).href : address(url), begun = Date.now(), name = host(whole), left = new Set(Object.keys(SIZE)); title('webmold scan', name); status('Opening the page');
+  const { scan } = await import('./scan.js'), whole = existsSync(url) ? pathToFileURL(resolve(inside(url))).href : address(url), begun = Date.now(), name = host(whole), left = new Set(Object.keys(SIZE)); title('webmold scan', name); status('Opening the page');
   const done = await scan(whole, {
     folder: process.cwd(),
     tell(event, d) {

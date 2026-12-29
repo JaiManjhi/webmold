@@ -21,7 +21,9 @@ export async function hostPage(target) {
   const server = createServer((ask, answer) => {
     let file; try { file = resolve(root, '.' + decodeURIComponent(new URL(ask.url, 'http://x').pathname)); } catch { file = ''; }
     if (file !== root && !file.startsWith(root.endsWith(sep) ? root : root + sep)) { answer.writeHead(404).end(); return; } // nothing outside the folder
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    const inside = existsSync(file) && statSync(file).isDirectory(), at = new URL(ask.url, 'http://x');
+    if (inside && !at.pathname.endsWith('/')) { answer.writeHead(301, { location: `${at.pathname}/${at.search}` }).end(); return; } // without the slash, the page would look for its styles one folder too high
+    if (inside) file = join(file, 'index.html');
     if (!existsSync(file)) { answer.writeHead(404).end(); return; }
     // A video can only loop or jump when the browser may ask for a part of the file.
     const { size } = statSync(file), part = /^bytes=(\d+)-(\d*)$/.exec(ask.headers.range ?? ''), first = part ? +part[1] : 0, end = Math.min(size, part?.[2] ? +part[2] + 1 : size), head = { 'content-type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes' };

@@ -7,8 +7,8 @@ test/results/
 *.mp4
 *.webm
 *.mjpeg
-# Our own film of a made-up brand, shown on the landing page
-!site/film.mp4
+# Our own films of made-up brands, shown on the landing page
+!site/films/*.mp4
 
 # Local sites and experiments
 /*-demo/

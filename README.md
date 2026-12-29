@@ -2,9 +2,9 @@
 
 **Keep the motion. Swap the brand. See the proof.**
 
-<img src="docs/ostrel.webp" width="100%" alt="Ostrel Tap, a page for a tool that finds faults on circuit boards. A layer of green solder mask opens around the tool, the metal turns black, and the tool settles into the drawing of a circuit board.">
+<img src="docs/ostrel-pair.webp" width="100%" alt="Left, the original concept by Zajno: a metal heart turns white and lands in the drawing of a chest. Right, our version, Ostrel: a metal tool turns black and lands in the drawing of a circuit board. Both move in step.">
 
-<sub>**Ostrel(Tap),** a made-up tool that finds faults on circuit boards. Layout and scroll learned from [a concept by Władysław for Zajno](https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project), with 3D by Mike and animation by Vito. The words, colors, tool, drawings and code are ours. Zajno is not connected to WebMold.</sub>
+<sub>**Left, the original:** [a concept by Władysław for Zajno](https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project), with 3D by Mike and animation by Vito. **Right, ours:** Ostrel(Tap), a made-up tool that finds faults on circuit boards. Its words, colors, tool, drawings and code are ours, its layout and scroll were learned from the original. Both are 3D, so there is no score. Zajno is not connected to WebMold.</sub>
 
 The motion check and proof video for AI-built websites. Your coding agent reads how a page is built, how it answers a visitor and how it moves, then builds yours with your own brand, words and pictures. WebMold measures both pages and films them side by side.
 
@@ -43,11 +43,11 @@ It runs on your computer, with the Chrome or Edge you already have and Node 22 o
 - **A new object gets new proportions,** and backgrounds are checked so they do not tell the old brand's story.
 - **A video works too.** The skill has its own path for a page you only have as a screen recording.
 
-<img src="docs/noctave.webp" width="100%" alt="Noctave Works, a page for matte black headphones. They glow in front of a planet, a crane lifts them, a truck drives them down a road, and a ship made of mixing desks crosses the sea.">
+<img src="docs/noctave-pair.webp" width="100%" alt="Left, the original site of United Carriers: a crane loads a container onto a truck, then a ship crosses the sea. Right, our version, Noctave: the same crane, truck and ship move a pair of headphones.">
 
-<sub>**Noctave Works,** made-up headphones, built with the same skill. Structure, motion, type scale and colors learned from [unitedcarriers.com](https://unitedcarriers.com). The brand, words, pictures, 3D models and code are ours. United Carriers is not connected to WebMold.</sub>
+<sub>**Left, the original:** [unitedcarriers.com](https://unitedcarriers.com), built by [Bearplus](https://bear.plus/) and designed by Kenny Ho for United Carriers. **Right, ours:** Noctave Works, made-up headphones. The brand, words, pictures, 3D models and code are ours, the structure, motion, type scale and colors were learned from the original. Neither Bearplus nor United Carriers is connected to WebMold.</sub>
 
-This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote both pages, and we recorded these films ourselves. `compare` makes a plainer one, with your scores on it. Neither page was scored against the design it learned from.
+This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote both of our pages. The first original is Zajno's own video, the second is our screen recording of the live site. `compare` makes a plainer one, with your scores on it. Neither page was scored against the design it learned from.
 
 ## What a scan leaves you
 
@@ -84,11 +84,13 @@ Craft finds mistakes. It cannot tell you whether the page is any good.
 
 Look at the reference yourself before you trust a scan. What WebMold could not read is in the report, in plain words.
 
-## Fair use
+## What you may take
 
-Learn from a page's structure and motion. Leave its words, name, logo, pictures, videos and fonts where they are. The skill tells your agent so, and `check` points out sentences, pictures and the brand name if they were left behind.
+Structure, rhythm and motion. Nothing else. A page's words, name, logo, pictures, videos and fonts stay where they are. The skill tells your agent so, and `check` points out sentences, pictures and the brand name if they were left behind.
 
-Scans and films show someone else's site. `init` adds `.webmold/` to your `.gitignore`. Ask before you publish a film of a page that is not yours.
+Scans and films show someone else's site. `init` adds `.webmold/` to your `.gitignore`. If you publish a film of a page that is not yours, ask its makers first. At the very least name them, link to them, and take it down when they say so.
+
+**Is something here too close to your work, or would you rather not be named?** Write to `[REMOVAL EMAIL, to be added before launch]` with the link. We take it offline first and talk about it second.
 
 ## Working on WebMold
 
@@ -98,6 +100,6 @@ npm test
 npm run site
 ```
 
-`npm run site` opens the landing page in `site/`.
+`npm run site` opens the landing page in `site/`. Our own practice page is at `/practice-page`: scan it and you should get 28 of 28 scenes.
 
-[MIT](LICENSE)
+[MIT](LICENSE). The two original films above belong to their makers and are not covered by it.
