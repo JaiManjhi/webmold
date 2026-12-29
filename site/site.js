@@ -31,17 +31,15 @@ if (!calm) drawn.push((y, vh) => {
 });
 const video = $('.film video'), toggle = $('#film-toggle'); let held = calm; const label = () => { toggle.textContent = held ? 'Play' : 'Pause'; }; label();
 new IntersectionObserver(([e]) => { if (e.isIntersecting && !held) video.play().catch(() => { held = true; label(); }); else video.pause(); }, { threshold: .2 }).observe(video);
-/** On a phone the two halves of the film stand below each other: the video shows the left one, this canvas the right one. */
-const right = $('.film canvas'), half = right.getContext('2d'); function halve() { if (small.matches) half.drawImage(video, 938, 0, 926, 578, 0, 0, 926, 578); video.requestVideoFrameCallback(halve); } video.requestVideoFrameCallback?.(halve);
 toggle.addEventListener('click', () => { held = !held; label(); if (held) video.pause(); else video.play(); });
 
 // ---------- the live pair ----------
-/** What moves on the phone version of Corvane, where on its page, and how far Ostrel is off. The numbers are the check's own. */
-const PARTS = [['M1', 'The header stays', 0, 1, 0], ['M6', 'The opening holds still', 0, .24, 0], ['M8', 'The dial turns', 0, .24, .7], ['3D', 'The heart, and the tool', 0, .873, 'not scored'], ['M16', 'The first note hands over', .07, .11, .6], ['M17', 'The second note hands over', .15, .19, .3], ['M9', 'Side lines grow down', .288, .464, 2.4], ['M10', 'Side lines grow up', .288, .464, 0], ['M7', 'The drawing holds still', .553, .873, 0], ['M11', 'Four status bars, M11 to M14', .906, 1, 'other data']];
-/** Both pages have the same scenes, but Ostrel's tool is taller than the heart, so its page is a little longer. The scroll goes from scene to scene, so both are always at the same one. */
+/** What moves on the phone version of Ostrel, where on the page, and how far the copy is off. The numbers are the check's own. */
+const PARTS = [['M1', 'The header stays', 0, 1, 0], ['M6', 'The opening holds still', 0, .237, 0], ['3D', 'The tool', 0, .88, 'not scored'], ['M8', 'The dial turns', 0, .237, 49.6], ['M15', 'The first note hands over', .07, .11, .6], ['M16', 'The second note hands over', .15, .19, .6], ['M9', 'Side lines grow', .284, .476, 25.9], ['M7', 'The drawing holds still', .563, .88, 0], ['M10', 'The first status bar', .905, 1, 0], ['M11', 'The other three, M11 to M13', .93, 1, 50.4]];
+/** The scroll goes from scene to scene, so both pages are always at the same one, even if one of them is longer. */
 const stops = new Map(), measure = f => { const w = f.contentWindow, d = f.contentDocument, end = d ? d.documentElement.scrollHeight - w.innerHeight : 0; stops.delete(f); if (end > 0) stops.set(f, [0, ...all('main > section + section, .process', d).map(e => Math.min(end, e.getBoundingClientRect().top + w.scrollY)), end]); };
 const across = (from, to, y) => { const i = Math.max(0, from.findIndex((v, k) => y <= from[k + 1])), long = from[i + 1] - from[i]; return to[i] + (long ? (y - from[i]) / long : 0) * (to[i + 1] - to[i]); };
-const pair = $('.pair'), list = $('.scenes'), frames = all('.phone iframe'); list.innerHTML = PARTS.map(([id, name, , , off]) => `<li data-part="A line of the list lights up"><code>${id}</code><span>${name}</span><i>${off.toFixed ? `${off.toFixed(1)}%` : off}</i></li>`).join('');
+const pair = $('.pair'), list = $('.scenes'), frames = all('.phone iframe'); list.innerHTML = PARTS.map(([id, name, , , off]) => `<li data-part="A line of the list lights up"><code>${id}</code><span>${name}</span><i${off > 5 ? ' class="bad"' : ''}>${off.toFixed ? `${off.toFixed(1)}%` : off}</i></li>`).join('');
 const size = () => { const wide = document.documentElement.clientWidth; $('.phones').style.setProperty('--scale', small.matches ? ((wide - 66) / 2 / 390).toFixed(4) : Math.min(.8, (innerHeight - 170) / 844, wide * .52 / 806).toFixed(4)); }; size(); addEventListener('resize', size);
 drawn.push((y, vh) => {
   const r = pair.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return; const p = clamp(-r.top / (r.height - vh));

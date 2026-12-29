@@ -2,9 +2,9 @@
 
 **Keep the motion. Swap the brand. See the proof.**
 
-<img src="docs/two-brands.webp" width="100%" alt="Two pages scroll side by side with the same moves. Left, Corvane Lab, which prints human organs, in blue. Right, Ostrel Tap, a tool that finds faults on circuit boards, in green.">
+<img src="docs/ostrel.webp" width="100%" alt="Ostrel Tap, a page for a tool that finds faults on circuit boards. A layer of green solder mask opens around the tool, the metal turns black, and the tool settles into the drawing of a circuit board.">
 
-<sub>**One layout, two brands.** Corvane(Lab) prints organs. Ostrel(Tap) finds faults on circuit boards. Same scroll and same moves, with another product, other pictures, colors and words. Both brands are made up. The layout was learned from a design video that is not ours.</sub>
+<sub>**Ostrel(Tap),** a made-up tool that finds faults on circuit boards. Layout and scroll learned from [a concept by Władysław for Zajno](https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project), with 3D by Mike and animation by Vito. The words, colors, tool, drawings and code are ours. Zajno is not connected to WebMold.</sub>
 
 The motion check and proof video for AI-built websites. Your coding agent reads how a page is built, how it answers a visitor and how it moves, then builds yours with your own brand, words and pictures. WebMold measures both pages and films them side by side.
 
@@ -45,9 +45,9 @@ It runs on your computer, with the Chrome or Edge you already have and Node 22 o
 
 <img src="docs/noctave.webp" width="100%" alt="Noctave Works, a page for matte black headphones. They glow in front of a planet, a crane lifts them, a truck drives them down a road, and a ship made of mixing desks crosses the sea.">
 
-<sub>**Noctave Works,** made-up headphones, built with the same skill. Structure and motion learned from [unitedcarriers.com](https://unitedcarriers.com). The brand, words, pictures, 3D models and code are ours.</sub>
+<sub>**Noctave Works,** made-up headphones, built with the same skill. Structure, motion, type scale and colors learned from [unitedcarriers.com](https://unitedcarriers.com). The brand, words, pictures, 3D models and code are ours. United Carriers is not connected to WebMold.</sub>
 
-This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote all three pages, and Ostrel was built from Corvane's page. We recorded these films ourselves. `compare` makes a plainer one, with your scores on it, and those scores were not run on these pages.
+This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote both pages, and we recorded these films ourselves. `compare` makes a plainer one, with your scores on it. Neither page was scored against the design it learned from.
 
 ## What a scan leaves you
 

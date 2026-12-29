@@ -8,10 +8,10 @@ For every text slot of the reference, note four numbers in the brief: **words, c
 
 | Slot | Reference | Yours |
 |---|---|---|
-| Headline, one line across the page | "Future of human organs", 4 words, 22 characters | "The bug left a trace", 5 words, 20 characters |
-| Small label, two lines | "Why we / print them" | "Why you / never saw it" |
+| Headline, one line across the page | 4 words, 22 characters | "The bug left a trace", 5 words, 20 characters |
+| Small label, two lines | two short lines, the question the reader has | "Why you / never saw it" |
 | Paragraph beside the figure | 33 words, 162 characters, 6 lines | 30 words, 153 characters, 5 lines |
-| Table title | "Pipeline", 8 letters | "Decoders", 8 letters |
+| Table title | one word, 8 letters | "Decoders", 8 letters |
 
 - Count **characters** for headlines and labels: width decides the line break. Count **words** for paragraphs.
 - Break headlines by meaning: "The bug / left a / trace", never "The bug left / a trace". Set the breaks for wide and for phone. Use `text-wrap: balance` for the ones you do not set and `text-wrap: pretty` for paragraphs.

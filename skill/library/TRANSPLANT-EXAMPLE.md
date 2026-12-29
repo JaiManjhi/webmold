@@ -8,7 +8,7 @@ Read this when you write the swap table of a new brief. Copy the way of thinking
 
 # 1. Printed hearts become a debugging tool
 
-**Reference:** a fictional lab that prints organs. Cold gray canvas, cobalt lines, a chrome heart that turns into white print while a hole in a sheet of tissue melts open around it, a drawn person whose chest receives the heart, a pipeline table.
+**Reference:** our own study of [a concept by Władysław for Zajno](https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project), a page for a fictional lab that prints organs. The study stood too close to the concept, so we took it down, and the original's headline and labels are left out here. Under "Before" is the study. Cold gray canvas, cobalt lines, a chrome heart that turns into white print while a hole in a sheet of tissue melts open around it, a drawn person whose chest receives the heart, a product table.
 
 **New subject:** *Ostrel Tap*, a made-up tool the size of a matchbox. It clips sixteen wires onto a circuit board and records all night, because some faults show up once in nine hours.
 
@@ -99,7 +99,7 @@ The filter is recipe `inks` in `BRAND-TRANSPLANT.md`. `tools/photo.mjs` writes t
 
 | | Column 1 | Column 2 | Column 3 | Column 4 |
 |---|---|---|---|---|
-| Before: **Pipeline** | Program | Description | Release Date | Status, with a gauge |
+| Before: a title of eight letters | Name | Description | Release Date | Status, with a gauge |
 | After: **Decoders** | Decoder | What it reads | Release Date | Status, with a gauge |
 
 Same widths, same row height, four rows, both titles eight letters long. The stages became the stages of that trade: *Shipping, Final Testing, Field Trials, First Captures*. One row says what it does **not** do ("Full speed only, at first"), and that makes the other three believable.
@@ -108,12 +108,12 @@ Same widths, same row height, four rows, both titles eight letters long. The sta
 
 | Slot | Before | After | Words, characters, lines |
 |---|---|---|---|
-| Headline | Future of human organs | The bug left a trace | 4, 22, 1 and 5, 20, 1 |
-| Label | Why we / print them | Why you / never saw it | two lines, both |
+| Headline | Names the subject and the promise | The bug left a trace | 4, 22, 1 and 5, 20, 1 |
+| Label | Asks why this exists | Why you / never saw it | two lines, both |
 | Paragraph | A donor heart has about four hours to reach its patient. A printed one starts with a blood draw from the person who needs it, so there is no race and no mismatch. | Some faults show up once in nine hours and last two microseconds. The Tap stays on the board all night and keeps every edge, so nobody has to be looking. | 33, 162, 6 and 30, 153, 5 |
 | Note | Six heads lay down muscle, vessel and valve in one pass. | Only the edges are stored, so nine hours fit in a pocket. | 11, 56, 3 and 12, 57, 3 |
-| Status, corner | Material of life | Watching sixteen wires | true in that scene |
-| Action | Join the program | Reserve a Tap | verb and thing |
+| Status, corner | Says what is on the screen | Watching sixteen wires | true in that scene |
+| Action | Verb and thing | Reserve a Tap | same shape |
 | Button in the form | Print my slip | Hold my place | |
 
 The paragraph keeps the *argument*, not the sentence: a problem with a number, then what is different, then what you no longer have to worry about.

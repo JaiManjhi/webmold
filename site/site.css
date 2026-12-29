@@ -64,15 +64,11 @@ section > *, .cols, .fine { width: var(--wide); margin-inline: auto; }
 .command { display: flex; align-items: center; gap: 28px; height: 58px; padding: 0 7px 0 22px; border: 1px solid var(--edge); border-radius: 14px; background: var(--raise); text-align: left; }
 .command code { font-size: 16px; white-space: nowrap; }
 .command button { height: 44px; width: 92px; }
-.film { --gap: calc(100% * 12 / 1864); --round: 14px; position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); row-gap: 14px; margin-top: 64px; transform-origin: 50% 0; will-change: transform; }
-.reel { position: relative; grid-area: 1 / 1 / 2 / 3; border-radius: var(--round); overflow: hidden; }
-.film video { display: block; width: 100%; aspect-ratio: 1864 / 578; }
-/* The film holds both pages with a gap between them. These four pieces round the corners at the gap. */
-.reel::after { --r: var(--round); --bend: #0000 calc(var(--r) - .5px), var(--ground) calc(var(--r) + .5px); content: ''; position: absolute; inset: 0 calc(50% - 100% * 6 / 1864 - var(--r)); background: radial-gradient(circle at 0 100%, var(--bend)) 0 0, radial-gradient(circle at 100% 100%, var(--bend)) 100% 0, radial-gradient(circle at 0 0, var(--bend)) 0 100%, radial-gradient(circle at 100% 0, var(--bend)) 100% 100%; background-size: var(--r) var(--r); background-repeat: no-repeat; pointer-events: none; }
-.film .name { text-align: left; font-size: 16px; }
-.film canvas { display: none; }
+.film { position: relative; margin-top: 64px; transform-origin: 50% 0; will-change: transform; }
+.reel { border-radius: 14px; overflow: hidden; }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; }
 .caption { display: flex; justify-content: space-between; gap: 60px; margin-top: 22px; text-align: left; font-size: 16px; }
-.caption p { max-width: 74ch; } .caption .quiet { align-self: flex-start; }
+.caption p { max-width: 74ch; } .caption .quiet { align-self: flex-start; } .caption a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } .caption a:hover { color: var(--text); }
 
 /* ---------- the live pair ---------- */
 .pair { height: calc(100vh + 3000px); padding-top: 0; margin-top: 90px; scroll-margin-top: 0; }
@@ -82,7 +78,7 @@ section > *, .cols, .fine { width: var(--wide); margin-inline: auto; }
 .scenes li { position: relative; display: grid; grid-template-columns: 52px 1fr auto; column-gap: 8px; align-items: baseline; padding: 5px 0; font-size: 16px; line-height: 1.4; }
 .scenes li { opacity: .5; transition: opacity .35s ease; }
 .scenes code { font-size: 12px; }
-.scenes i { font: 400 12.5px/1 var(--mono); font-stretch: 87.5%; font-style: normal; }
+.scenes i { font: 400 12.5px/1 var(--mono); font-stretch: 87.5%; font-style: normal; } .scenes i.bad { color: var(--open); }
 .scenes li::before { content: ''; position: absolute; left: -16px; top: 13px; width: 6px; height: 6px; border-radius: 3px; background: var(--mark); opacity: 0; transform: scale(.2); transition: opacity .3s, transform .5s var(--out); }
 .scenes li.now { opacity: 1; }
 .scenes li.now::before { opacity: 1; transform: none; }
@@ -91,7 +87,7 @@ section > *, .cols, .fine { width: var(--wide); margin-inline: auto; }
 .links a:hover { color: var(--text); }
 .phones { --k: min(.8, (100vh - 190px) / 844px); display: flex; gap: 26px; }
 .phones figcaption { margin-bottom: 14px; font-size: 16px; color: var(--soft); }
-figcaption b, .name b { margin-right: 8px; color: var(--text); font-weight: 600; }
+figcaption b { margin-right: 8px; color: var(--text); font-weight: 600; }
 .phone { width: calc(390px * var(--scale, .78)); height: calc(844px * var(--scale, .78)); border: 1px solid var(--edge); border-radius: 26px; overflow: hidden; background: var(--raise); }
 .phone iframe { display: block; width: 390px; height: 844px; border: 0; transform: scale(var(--scale, .78)); transform-origin: 0 0; pointer-events: none; }
 
@@ -110,8 +106,9 @@ figcaption b, .name b { margin-right: 8px; color: var(--text); font-weight: 600;
 mark { background: none; color: var(--mark); }
 .shot { position: relative; border-bottom: 1px solid var(--line); } .shot img { display: block; width: 100%; height: auto; }
 .shot b { position: absolute; padding: 5px 9px; background: var(--mark); color: #1c0f08; font: 500 12px/1.3 var(--mono); font-stretch: 87.5%; }
-.frame { position: absolute; left: 22.01%; top: 6.22%; width: 55.97%; height: 88.89%; border: 1.5px solid var(--mark); border-radius: 13px; font-style: normal; } .frame b { left: -1.5px; top: -1.5px; border-radius: 12px 0 9px 0; }
-.off img + img { border-top: 1px solid var(--ground); } .off b { left: 14px; border-radius: 6px; background: rgba(11, 11, 13, .82); color: var(--text); } .off b:first-of-type { top: calc(50% - 40px); } .off b:last-of-type { top: calc(100% - 40px); } .edge { position: absolute; left: 68.5%; top: 0; bottom: 0; width: 1.5px; background: var(--mark); }
+.frame { position: absolute; left: 22.01%; top: 6.22%; width: 55.97%; height: 88.89%; border: 1.5px solid var(--mark); border-radius: 13px; font-style: normal; } .frame.dial { left: 20.63%; top: 4%; width: 58.75%; height: 93.33%; } .frame.side { left: .6%; top: 21%; width: 1.9%; height: 37.5%; border-radius: 6px; } .frame.side b { left: calc(100% + 8px); top: auto; bottom: -1.5px; border-radius: 6px; white-space: nowrap; }
+.frame b { left: -1.5px; top: -1.5px; border-radius: 12px 0 9px 0; }
+.off img + img { border-top: 1px solid var(--ground); } .off b { right: 14px; border-radius: 6px; background: rgba(11, 11, 13, .82); color: var(--text); } .off b:first-of-type { top: calc(50% - 40px); } .off b:last-of-type { top: calc(100% - 40px); }
 .notes { padding: 8px 24px; }
 .notes div { display: grid; grid-template-columns: 56px 120px 1fr; gap: 16px; padding: 18px 0; font-size: 16px; line-height: 1.5; }
 .notes div + div { border-top: 1px solid var(--line); }
@@ -204,8 +201,7 @@ footer { border-top: 1px solid var(--line); font-size: 16px; } .cols { display: 
   :root { --air: 130px; } body { font-size: 17px; } h2 { font-size: 38px; } h1 { font-size: min(12.4vw, 56px); }
   .bar { height: 72px; --fold: 0px; } .plate { top: 8px; height: 56px; } .cta { height: 40px; width: 122px; border-radius: 8px; } .bar.folded .logo { transform: translateX(6px); } .bar.folded .cta { transform: translateX(-4px); }
   .hero { padding-top: 122px; text-align: left; } .hero h1 span { display: block; } .lede { font-size: 18px; margin-top: 22px; } .ask { flex-direction: column; align-items: stretch; gap: 22px; margin-top: 28px; } .command { justify-content: space-between; } .hero .quiet { align-self: flex-start; }
-  .film { display: block; margin-top: 48px; } .film .name { margin: 0 0 9px; font-size: 14px; } .film canvas { display: block; width: 100%; height: auto; border-radius: 10px; background: url(film.jpg) 100% 0 / 201.3% auto; }
-  .reel { aspect-ratio: 926 / 578; margin-bottom: 22px; border-radius: 10px; } .reel::after { display: none; } .film video { position: absolute; left: 0; top: 0; width: 201.3%; }
+  .film { margin-top: 48px; } .reel { border-radius: 10px; }
   .caption { flex-direction: column; gap: 16px; align-items: flex-start; }
   .pair { height: calc(100vh + 2600px); } .pair .hold { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 22px; padding-top: 66px; min-height: 0; } .pair .say { display: contents; } .pair h2 { order: 0; font-size: 34px; } .pair .say > p:first-of-type { display: none; } .phones { --scale: .37; order: 1; gap: 12px; } .phones figcaption { font-size: 14px; margin-bottom: 9px; } .phone { border-radius: 16px; }
   .scenes { order: 2; position: relative; height: 47px; margin-top: 0; border-bottom: 1px solid var(--line); } .scenes li { position: absolute; inset: 0; grid-template-columns: 44px 1fr auto; padding: 11px 0; } .scenes li { opacity: 0; transition: none; } .scenes li.now { transition: opacity .35s ease; } .scenes li::before { display: none; } .scenes li code { color: var(--mark); } .pair .say .links { order: 3; margin-top: -8px; padding-top: 0; border: 0; gap: 12px; font-size: 14px; } .pair .say .links span { display: block; }
