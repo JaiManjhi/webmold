@@ -2,9 +2,9 @@
 
 **Keep the motion. Swap the brand. See the proof.**
 
-<img src="docs/ostrel-pair.webp" width="100%" alt="Left, the original concept by Zajno: a metal heart turns white and lands in the drawing of a chest. Right, our version, Ostrel: a metal tool turns black and lands in the drawing of a circuit board. Both move in step.">
+<img src="docs/bilge-pair.webp" width="100%" alt="Left, the original site of ChainGPT: a robot turns, then a cube shows one product after another. Right, our version, Bilge & Daughters: an octopus in a brass diving helmet turns, then holds one job after another. Both scroll in step.">
 
-<sub>**Left, the original:** [a concept by Władysław for Zajno](https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project), with 3D by Mike and animation by Vito. **Right, ours:** Ostrel(Tap), a made-up tool that finds faults on circuit boards. Its words, colors, tool, drawings and code are ours, its layout and scroll were learned from the original. Both are 3D, so there is no score. Zajno is not connected to WebMold.</sub>
+<sub>**Left, the original:** [chaingpt.org](https://www.chaingpt.org/), by ChainGPT. **Right, ours:** Bilge & Daughters, a made-up firm that repairs things under water. The words, octopus, pictures, colors and code are ours, the layout and motion were learned from the original. Motion 64 of 64 scenes, craft 93%. The 3D is not scored, and the scan could not prove 28 more scenes. ChainGPT is not connected to WebMold. [All five pairs](#five-pages-five-other-brands)</sub>
 
 The motion check and proof video for AI-built websites. Your coding agent reads how a page is built, how it answers a visitor and how it moves, then builds yours with your own brand, words and pictures. WebMold measures both pages and films them side by side.
 
@@ -20,6 +20,24 @@ Then tell Claude Code, Cursor or Codex:
 > Rebuild linear.app for my brand with the webmold skill.
 
 It runs on your computer, with the Chrome or Edge you already have and Node 22 or newer. No account, no server, no API key. Once WebMold is on npm, `npx webmold init` alone will do.
+
+## Five pages, five other brands
+
+A coding agent built every page on the right. The first one is at the top of this page, the last one is under [Your own product in it](#your-own-product-in-it).
+
+<img src="docs/oddglove-pair.webp" width="100%" alt="Left, the original site of Trevor Noah: a cut-out head is peeled off the page like a sticker, then the page tears open. Right, our version, Odd Glove: a suitcase with a face is peeled off, and the page tears the same way.">
+
+<sub>**Left, the original:** [trevornoah.com](https://www.trevornoah.com/), built by [OFF+BRAND](https://www.itsoffbrand.com/). **Right, ours:** Odd Glove, a made-up lost property office. The words, suitcase, pictures, colors and code are ours, the layout and motion were learned from the original. It is mostly 3D and was rebuilt by eye, so only 3 scenes could be scored. All 3 match, craft 96%. Neither Trevor Noah nor OFF+BRAND is connected to WebMold, and neither recommends it.</sub>
+
+<img src="docs/pfft-pair.webp" width="100%" alt="Left, the original site by SOLAR Digital: a statue, a train and a map for a metro that Odesa does not have. Right, our version, Pfft: a statue of a pigeon, capsules in a glass pipe and a map for a tube post that no town has.">
+
+<sub>**Left, the original:** [metro.solardigital.com.ua](https://metro.solardigital.com.ua/), by [SOLAR Digital](https://solardigital.com.ua/). **Right, ours:** Pfft, a made-up tube post for a made-up town. The words, pigeon, pictures, map and code are ours, the layout and motion were learned from the original. Motion 126 of 128 scenes, craft 94%. The original lays itself out differently from visit to visit, and on some of them we scored far lower. SOLAR Digital is not connected to WebMold.</sub>
+
+<img src="docs/ostrel-pair.webp" width="100%" alt="Left, the original concept by Zajno: a metal heart turns white and lands in the drawing of a chest. Right, our version, Ostrel: a metal tool turns black and lands in the drawing of a circuit board. Both move in step.">
+
+<sub>**Left, the original:** [a concept by Władysław for Zajno](https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project), with 3D by Mike and animation by Vito. **Right, ours:** Ostrel(Tap), a made-up tool that finds faults on circuit boards. Its words, colors, tool, drawings and code are ours, its layout and scroll were learned from the original. Both are 3D, so there is no score. Zajno is not connected to WebMold.</sub>
+
+These pictures are short cuts. The whole films, and the same pages on a phone, are in [site/films](site/films) and on the website (`npm run site`).
 
 ## Four commands
 
@@ -47,7 +65,7 @@ It runs on your computer, with the Chrome or Edge you already have and Node 22 o
 
 <sub>**Left, the original:** [unitedcarriers.com](https://unitedcarriers.com), built by [Bearplus](https://bear.plus/) and designed by Kenny Ho for United Carriers. **Right, ours:** Noctave Works, made-up headphones. The brand, words, pictures, 3D models and code are ours, the structure, motion, type scale and colors were learned from the original. Neither Bearplus nor United Carriers is connected to WebMold.</sub>
 
-This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote both of our pages. The first original is Zajno's own video, the second is our screen recording of the live site. `compare` makes a plainer one, with your scores on it. Neither page was scored against the design it learned from.
+This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote all five pages. The Zajno original is their own video, the other four are our screen recordings of the live sites. `compare` films two pages like this for you, with your scores on it. Ostrel and Noctave were never scored against the design they learned from.
 
 ## What a scan leaves you
 
@@ -102,4 +120,4 @@ npm run site
 
 `npm run site` opens the landing page in `site/`. Our own practice page is at `/practice-page`: scan it and you should get 28 of 28 scenes.
 
-[MIT](LICENSE). The two original films above belong to their makers and are not covered by it.
+[MIT](LICENSE). The original pages in the films above belong to their makers and are not covered by it.

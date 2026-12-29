@@ -149,9 +149,10 @@ for (const film of $$('.film')) {
 // ---------- the line under each pair: how much both halves move, and where the film is now ----------
 get('movement').then((all) => {
   for (const strip of $$('.strip')) {
-    const film = $('video', strip.parentElement), bar = $('input', strip), out = $('output', strip), needle = $('.needle', strip), { original, ours } = all[strip.dataset.film]; let busy = false, drag = false, resume = false, seek = -1;
+    const film = $('video', strip.parentElement), bar = $('input', strip), out = $('output', strip), needle = $('.needle', strip), set = all[strip.dataset.film]; let original, ours, busy = false, drag = false, resume = false, seek = -1;
     const path = (v) => v.map((y, i) => `${i ? 'L' : 'M'}${(i / (v.length - 1) * 1000).toFixed(1)} ${(93 - y * 64).toFixed(1)}`).join(''), at = (v, p) => { const k = p * (v.length - 1), i = Math.min(v.length - 2, Math.floor(k)); return v[i] + (v[i + 1] - v[i]) * (k - i); };
-    $('.theirs', strip).setAttribute('d', path(original)); $('.line', strip).setAttribute('d', path(ours));
+    // The phone film of a pair is another film, so it has its own two lines.
+    const lines = () => { ({ original, ours } = (tall.matches && set.phone) || set); $('.theirs', strip).setAttribute('d', path(original)); $('.line', strip).setAttribute('d', path(ours)); }; lines(); tall.addEventListener('change', lines);
     const tell = (p) => { out.textContent = `${(p * (film.duration || 0)).toFixed(1)} s`; needle.style.setProperty('--at', p.toFixed(4)); needle.style.setProperty('--off', `${((43 - at(ours, p) * 64) / 100 * strip.querySelector('.trace').offsetHeight).toFixed(1)}px`); if (!drag) bar.value = Math.round(p * 1000); };
     const step = () => { if (film.duration && !drag) tell(film.currentTime / film.duration); if (film.paused) { busy = false; return; } requestAnimationFrame(step); };
     const wake = () => { if (!busy) { busy = true; requestAnimationFrame(step); } };
