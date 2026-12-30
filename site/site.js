@@ -10,10 +10,16 @@ const draw = () => { waiting = false; for (const f of drawn) f(scrollY, innerHei
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 
 // ---------- copy ----------
+/** For browsers that refuse the usual way. When this one fails too, the text stays selected, so that Ctrl C takes it. */
+const copyOld = (text) => {
+  const from = document.activeElement, box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true, tabIndex: -1 }); box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  document.body.append(box); box.focus({ preventScroll: true }); box.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* refused as well */ }
+  if (ok) { box.remove(); from?.focus({ preventScroll: true }); } else box.addEventListener('blur', () => box.remove(), { once: true }); return ok;
+};
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
-  const bar = b.closest('.cmd') ?? b, word = $('.roll span + span', b), ok = await navigator.clipboard.writeText(b.dataset.copy).then(() => true, () => false);
-  word.textContent = ok ? 'Copied' : 'Ctrl C'; $('#said').textContent = ok ? `Copied: ${b.dataset.copy}` : 'Could not copy';
+  const bar = b.closest('.cmd') ?? b, word = $('.roll span + span', b), text = b.dataset.copy, ok = await (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => true, () => copyOld(text));
+  word.textContent = ok ? 'Copied' : 'Ctrl C'; $('#said').textContent = ok ? `Copied: ${text}` : 'Press Ctrl C to copy it';
   bar.classList.remove('done'); void bar.offsetWidth; bar.classList.add('done'); clearTimeout(bar.timer); bar.timer = setTimeout(() => bar.classList.remove('done'), 1700);
 });
 
