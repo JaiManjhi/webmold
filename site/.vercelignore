@@ -1,0 +1,13 @@
+# Never online: keys and settings
+.env*
+.vercel
+.gitignore
+# Used in the repository, not by the website
+practice-page
+demo/tiffle
+demo/tiffle-by-eye
+pictures
+films/tiffle.*
+data/report.json
+data/runs.json
+data/movement.json

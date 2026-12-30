@@ -24,6 +24,7 @@ test/results/
 .agents/
 
 .env*
+.vercel/
 *.log
 *.tgz
 .DS_Store

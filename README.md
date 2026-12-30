@@ -11,7 +11,6 @@ The motion check and proof video for AI-built websites. Your coding agent reads 
 In your project folder:
 
 ```
-npm install --save-dev github:JaiManjhi/webmold
 npx webmold init
 ```
 
@@ -19,7 +18,9 @@ Then tell Claude Code, Cursor or Codex:
 
 > Rebuild linear.app for my brand with the webmold skill.
 
-It runs on your computer, with the Chrome or Edge you already have and Node 22 or newer. No account, no server, no API key. Once WebMold is on npm, `npx webmold init` alone will do.
+It runs on your computer, with the Chrome or Edge you already have and Node 22 or newer. No account, no server, no API key.
+
+Want changes that are not in an npm release yet? Run `npm install --save-dev github:JaiManjhi/webmold` first, then the same command.
 
 ## Five pages, five other brands
 
@@ -110,7 +111,7 @@ Structure, rhythm and motion. Nothing else. A page's words, name, logo, pictures
 
 Scans and films show someone else's site. `init` adds `.webmold/` to your `.gitignore`. If you publish a film of a page that is not yours, ask its makers first. At the very least name them, link to them, and take it down when they say so.
 
-**Is something here too close to your work, or would you rather not be named?** Write to `[REMOVAL EMAIL, to be added before launch]` with the link. We take it offline first and talk about it second.
+**Is something here too close to your work, or would you rather not be named?** [Open a removal request on GitHub](https://github.com/JaiManjhi/webmold/issues/new?title=Removal%20request&body=Which%20picture%2C%20film%20or%20page%20is%20it%20about%3F%0A%0A%0AWhat%20is%20yours%3F%20A%20link%20to%20your%20work%20is%20enough.%0A%0A%0AShould%20we%20take%20it%20down%2C%20or%20change%20the%20credit%3F%0A) with the link. It needs a free GitHub account, and anyone can read it. We take it offline first and talk about it second.
 
 ## Working on WebMold
 
