@@ -2,16 +2,47 @@
   "name": "webmold",
   "version": "0.1.0",
   "description": "Keep the motion. Swap the brand. See the proof.",
-  "keywords": ["scroll", "motion", "animation", "web-design", "coding-agent", "claude-code", "cursor", "codex", "visual-testing"],
+  "keywords": [
+    "scroll",
+    "motion",
+    "animation",
+    "web-design",
+    "coding-agent",
+    "claude-code",
+    "cursor",
+    "codex",
+    "visual-testing"
+  ],
   "homepage": "https://github.com/JaiManjhi/webmold#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/JaiManjhi/webmold.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JaiManjhi/webmold.git"
+  },
   "bugs": "https://github.com/JaiManjhi/webmold/issues",
   "author": "JaiManjhi",
   "license": "MIT",
   "type": "module",
-  "bin": { "webmold": "bin/webmold.js" },
-  "files": ["bin", "src", "player", "recipes", "skill", "README.md", "LICENSE"],
-  "engines": { "node": ">=22" },
-  "scripts": { "site": "node open-site.js", "test": "node --test --test-concurrency=2 test/*.test.js" },
-  "dependencies": { "playwright-core": "^1.55.0" }
+  "bin": {
+    "webmold": "bin/webmold.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "player",
+    "recipes",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "site": "node open-site.js",
+    "test": "node --test --test-concurrency=2 test/*.test.js"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "playwright-core": "^1.55.0"
+  }
 }
