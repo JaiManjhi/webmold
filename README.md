@@ -102,6 +102,8 @@ Craft finds mistakes. It cannot tell you whether the page is any good.
 
 Look at the reference yourself before you trust a scan. What WebMold could not read is in the report, in plain words.
 
+More answers, a comparison with other ways to do this, and the list of what is scored are in [docs/FAQ.md](docs/FAQ.md).
+
 ## What you may take
 
 Structure, rhythm and motion. Nothing else. A page's words, name, logo, pictures, videos and fonts stay where they are. The skill tells your agent so, and `check` points out sentences, pictures and the brand name if they were left behind.

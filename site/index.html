@@ -4,340 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WebMold: keep the motion, swap the brand, see the proof</title>
-<meta name="description" content="Show your coding agent a page you admire. It builds yours. WebMold measures both and tells you what still moves wrong. Free, on your own computer.">
+<meta name="description" content="Pick a website you love. Your AI builds yours with the same motion and your own brand, and WebMold films both side by side. Free, on your own computer.">
 <meta property="og:title" content="Keep the motion. Swap the brand. See the proof.">
-<meta property="og:description" content="WebMold measures a page you admire and the one your agent built, and tells you what still moves wrong.">
+<meta property="og:description" content="Pick a website you love. Your AI builds yours with the same motion and your own brand, and WebMold films both side by side.">
 <meta property="og:image" content="share.jpg">
 <meta name="theme-color" content="#0b0c0d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="films/bilge-pair.jpg" as="image" media="(min-width: 761px)">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/b612-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the page</a>
+<a class="skip" href="#start">Skip to the setup steps</a>
 
 <header class="bar">
-  <a class="logo" href="#top" aria-label="WebMold, back to the top"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 3h24M1 17h24"/><path d="M1 13c7 0 9-6 13-6s4 4 11 3" class="mark"/></svg>webmold</a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a href="#showcase">Showcase</a><a href="#numbers">Numbers</a><a href="#questions">Questions</a></nav>
-  <a class="out" href="https://github.com/JaiManjhi/webmold">GitHub</a>
-  <button class="copy small" type="button" data-copy="npx webmold init"><span class="roll"><span>Copy install</span><span aria-hidden="true">Copied</span></span></button>
-  <button class="menu-open" type="button" aria-haspopup="dialog">Menu</button>
+  <a class="logo" href="#top" aria-label="WebMold, back to the top">webmold</a>
+  <button class="copy" type="button" data-copy="npx webmold init"><code>npx webmold init</code><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button>
 </header>
-<dialog class="menu" aria-label="Menu">
-  <button class="menu-close" type="button">Close</button>
-  <nav><a href="#how">How it works</a><a href="#report">The report</a><a href="#showcase">Showcase</a><a href="#numbers">Numbers</a><a href="#questions">Questions</a><a href="#credits">Credits and removal</a></nav>
-  <a class="menu-out" href="https://github.com/JaiManjhi/webmold">Open GitHub</a>
+
+<!-- One pair, large. Its address is #compare/name, so it can be shared and the back button closes it. -->
+<dialog class="compare" tabindex="-1" aria-labelledby="compare-name">
+  <div class="compare-bar">
+    <h2 id="compare-name"></h2>
+    <div class="modes" role="group" aria-label="How to look at them"><button type="button" data-mode="side" aria-pressed="true">Side by side</button><button type="button" data-mode="over" aria-pressed="false">Overlay</button><i aria-hidden="true"></i></div>
+    <div class="modes size" role="group" aria-label="Screen"><button type="button" data-kind="wide" aria-pressed="true">Desktop</button><button type="button" data-kind="phone" aria-pressed="false">Phone</button><i aria-hidden="true"></i></div>
+    <button class="step back" type="button" data-by="-1" aria-label="Pair before"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M13.5 1l5.5 5-5.5 5"/></svg></button><button class="step" type="button" data-by="1" aria-label="Next pair"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M13.5 1l5.5 5-5.5 5"/></svg></button>
+    <button class="compare-close" type="button">Close</button>
+  </div>
+  <div class="compare-body">
+    <div class="table">
+      <p class="tag"></p><p class="tag ours"></p>
+      <div class="screen"><video muted loop playsinline></video><canvas class="first"></canvas><canvas class="second"></canvas><div class="wipe" role="slider" tabindex="0" aria-label="Move the line between the original and the rebuilt page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div></div>
+      <div class="time"><button class="run" type="button">Pause</button><label><span class="said">Move through both pages</span><input type="range" min="0" max="1000" value="0"><i aria-hidden="true"></i></label><p></p></div>
+    </div>
+    <div class="about"></div>
+  </div>
 </dialog>
 
-<div class="ruler" aria-hidden="true"></div>
-<i class="ruler-now" aria-hidden="true"><b></b></i>
-
-<main id="main">
+<main>
 
 <section class="hero" id="top">
-  <div class="first-look">
-  <div class="intro">
-    <h1>Keep the motion. <br>Swap the brand. <br>See the proof.</h1>
-    <div class="offer">
-      <p>Show Claude Code a page you admire. It builds yours, with your product, your words and your photos. WebMold measures both pages and tells you what still moves wrong.</p>
-      <div class="command"><code><i aria-hidden="true">$</i> npx webmold init</code><button class="copy" type="button" data-copy="npx webmold init"><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button></div>
-      <p class="fine">Free and open source. No account. Needs Node 22 and Chrome or Edge.</p>
+  <!-- Seven blank blocks. Every letter is the same block with a few cuts in it. -->
+  <h1 class="word"><span class="said">WebMold</span><span class="cast" aria-hidden="true"><span class="line"><i class="w"><b></b><b></b></i><i class="e"><b></b><b></b></i><i class="b"><b></b><b></b></i></span><span class="line"><i class="m"><b></b><b></b></i><i class="o"><b></b></i><i class="l"><b></b></i><i class="d"><b></b></i></span></span></h1>
+  <div class="under">
+    <p class="claim">Keep the motion. <span>Swap the brand.</span> <span>See the proof.</span></p>
+    <div class="get">
+      <span class="pull"><button class="command" type="button" data-copy="npx webmold init"><code><i aria-hidden="true">$</i> npx webmold init</code><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button></span>
+      <a class="quiet" href="https://github.com/JaiManjhi/webmold">GitHub</a>
     </div>
   </div>
-  <article class="pair">
-    <div class="duo phones">
+</section>
+
+<section class="proof" id="proof">
+  <div class="stay">
+    <h2 data-in="words">See what you can&nbsp;build.</h2>
+    <div class="stage">
       <p class="tag"><b>Reference</b><span><a href="https://www.chaingpt.org/">ChainGPT</a></span></p>
-      <p class="tag ours"><b>Rebuilt by an agent</b><span>Bilge &amp; Daughters, repairs under water</span></p>
-      <div class="film"><video data-src="films/bilge-pair.mp4" data-tall="films/bilge-pair-tall" data-high="820" width="1600" height="500" poster="films/bilge-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site of ChainGPT: a robot turns, then a cube shows one product after another. Right, Bilge &amp; Daughters: an octopus in a brass diving helmet turns, then holds one job after another. Both scroll in step"></video><button class="play" type="button">Pause</button></div>
+      <p class="tag ours"><b>Your brand</b><span>Bilge &amp; Daughters</span></p>
+      <div class="scrub" data-in="open"><video data-src="films/proof" poster="films/proof.jpg" width="1836" height="558" muted playsinline preload="none" aria-label="Left, the original site of ChainGPT. Right, Bilge &amp; Daughters, a made-up firm with the same motion. Both scroll together"></video>
+        <div class="rail" role="slider" tabindex="0" aria-label="Scroll both pages" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="grip"></i></div></div>
     </div>
-      <div class="strip" data-film="bilge">
-        <p class="now"><span>Same second on both</span><output>0.0 s</output></p>
-        <div class="trace"><svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 100"><path class="theirs" d="M0 96"/><path class="line" d="M0 96"/></svg><i class="needle" aria-hidden="true"></i><p class="legend" aria-hidden="true"><i></i>Reference<i></i>Rebuilt</p><input type="range" min="0" max="1000" value="0" aria-label="Move through the Bilge &amp; Daughters film"></div>
-        <p class="score"><span>Motion 64 of 64, craft 93%</span><a href="https://www.chaingpt.org/">Open the original</a></p>
+    <p class="truth"><span>Bilge &amp; Daughters is a made-up brand. A coding agent built its page from the one on the&nbsp;left.</span><span class="hint">Scroll, or drag the handle</span></p>
+  </div>
+</section>
+
+<section class="reel" id="showcase">
+  <h2 class="said">Five original pages and the brands they became</h2>
+  <div class="reel-words">
+    <div class="titles" aria-hidden="true">
+      <div class="title on"><p class="name">Odd Glove</p><p>An open head became a suitcase that nobody picked up.</p><p class="by">Original by OFF+BRAND, for Trevor Noah. Rebuilt by a coding agent.</p></div>
+      <div class="title"><p class="name">Pfft</p><p>A metro that never came became a post by tube.</p><p class="by">Original by SOLAR Digital. Rebuilt by a coding agent.</p></div>
+      <div class="title"><p class="name">Ostrel</p><p>A printed heart became a tool for circuit boards.</p><p class="by">Original by Zajno. Rebuilt by a coding agent.</p></div>
+      <div class="title"><p class="name">Noctave</p><p>A freight container became a pair of headphones.</p><p class="by">Original by Bearplus and Kenny Ho. Rebuilt by a coding agent.</p></div>
+      <div class="title"><p class="name">Bilge &amp; Daughters</p><p>A robot with nine tools became an octopus in a diving helmet.</p><p class="by">Original by ChainGPT. Rebuilt by a coding agent.</p></div>
+    </div>
+    <div class="wall-foot"><p class="count">1 of 5</p><button class="hold" type="button">Pause</button><button class="step back" type="button" data-by="-1" aria-label="Pair before"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M13.5 1l5.5 5-5.5 5"/></svg></button><button class="step" type="button" data-by="1" aria-label="Next pair"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M13.5 1l5.5 5-5.5 5"/></svg></button></div>
+  </div>
+  <!-- A new pair is one more article in this list. Two stand in the window at a time and the row goes round by itself. -->
+  <div class="wall"><div class="belt">
+    <article class="pair" id="pair-oddglove" data-film="oddglove" data-name="Odd Glove">
+      <div class="duo phones">
+        <p class="tag"><b>Reference</b><span><a href="https://www.itsoffbrand.com/">OFF+BRAND</a>, for <a href="https://www.trevornoah.com/">Trevor Noah</a></span></p>
+        <p class="tag ours"><b>Rebuilt</b><span>Odd Glove<i>, a lost property office</i></span></p>
+        <div class="film lit"><video data-src="films/oddglove-pair.mp4" data-full="films/oddglove-pair.mp4" data-tall="films/oddglove-pair-tall" data-high="820" data-ratio="3.2" width="1600" height="500" poster="films/oddglove-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site of Trevor Noah: a cut-out head is peeled off the page like a sticker, then the page tears open. Right, Odd Glove: a suitcase with a face is peeled off, and the page tears the same way"></video><a class="look" href="#compare/oddglove" aria-label="Compare Odd Glove with the original"><span>Compare</span></a><button class="play" type="button">Pause</button></div>
       </div>
-  </article>
-  </div>
-  <article class="pair">
-    <div class="duo phones">
-      <p class="tag"><b>Reference</b><span><a href="https://www.itsoffbrand.com/">OFF+BRAND</a>, for <a href="https://www.trevornoah.com/">Trevor Noah</a></span></p>
-      <p class="tag ours"><b>Rebuilt by an agent</b><span>Odd Glove, a lost property office</span></p>
-      <div class="film"><video data-src="films/oddglove-pair.mp4" data-tall="films/oddglove-pair-tall" data-high="820" width="1600" height="500" poster="films/oddglove-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site of Trevor Noah: a cut-out head is peeled off the page like a sticker, then the page tears open. Right, Odd Glove: a suitcase with a face is peeled off, and the page tears the same way"></video><button class="play" type="button">Pause</button></div>
-    </div>
-      <div class="strip" data-film="oddglove">
-        <p class="now"><span>Same second on both</span><output>0.0 s</output></p>
-        <div class="trace"><svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 100"><path class="theirs" d="M0 96"/><path class="line" d="M0 96"/></svg><i class="needle" aria-hidden="true"></i><p class="legend" aria-hidden="true"><i></i>Reference<i></i>Rebuilt</p><input type="range" min="0" max="1000" value="0" aria-label="Move through the Odd Glove film"></div>
-        <p class="score"><span>Mostly 3D: 3 scenes scored</span><a href="https://www.trevornoah.com/">Open the original</a></p>
+      <p class="idea">An open head became a suitcase that nobody picked up.</p>
+      <dl class="facts" hidden><div class="wide"><dt>Odd Glove</dt><dd>An open head became a suitcase that nobody picked up.</dd></div><div><dt>Kept</dt><dd>Layout, the peel, both paper tears, the order of things</dd></div><div><dt>Swapped</dt><dd>Suitcase, words, objects, colors, code</dd></div><div><dt>How close</dt><dd>Mostly 3D, matched by eye. The 3 moves we could measure match.</dd></div><div><dt>Original by</dt><dd><a href="https://www.itsoffbrand.com/">OFF+BRAND</a>, for <a href="https://www.trevornoah.com/">Trevor Noah</a>. Neither is connected to WebMold</dd><dd class="out"><a href="https://www.trevornoah.com/">Open the original</a></dd></div></dl>
+    </article>
+    <article class="pair" id="pair-pfft" data-film="pfft" data-name="Pfft">
+      <div class="duo phones">
+        <p class="tag"><b>Reference</b><span><a href="https://solardigital.com.ua/">SOLAR Digital</a><i>, a metro for Odesa</i></span></p>
+        <p class="tag ours"><b>Rebuilt</b><span>Pfft<i>, a post by tube</i></span></p>
+        <div class="film lit"><video data-src="films/pfft-pair.mp4" data-full="films/pfft-pair.mp4" data-tall="films/pfft-pair-tall" data-high="820" data-ratio="3.2" width="1600" height="500" poster="films/pfft-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site by SOLAR Digital: a statue, a train and a map for a metro that Odesa does not have. Right, Pfft: a statue of a pigeon, capsules in a glass pipe and a map for a tube post that no town has"></video><a class="look" href="#compare/pfft" aria-label="Compare Pfft with the original"><span>Compare</span></a><button class="play" type="button">Pause</button></div>
       </div>
-  </article>
-  <article class="pair">
-    <div class="duo phones">
-      <p class="tag"><b>Reference</b><span><a href="https://solardigital.com.ua/">SOLAR Digital</a>, a metro for Odesa</span></p>
-      <p class="tag ours"><b>Rebuilt by an agent</b><span>Pfft, a post by tube</span></p>
-      <div class="film"><video data-src="films/pfft-pair.mp4" data-tall="films/pfft-pair-tall" data-high="820" width="1600" height="500" poster="films/pfft-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site by SOLAR Digital: a statue, a train and a map for a metro that Odesa does not have. Right, Pfft: a statue of a pigeon, capsules in a glass pipe and a map for a tube post that no town has"></video><button class="play" type="button">Pause</button></div>
-    </div>
-      <div class="strip" data-film="pfft">
-        <p class="now"><span>Same second on both</span><output>0.0 s</output></p>
-        <div class="trace"><svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 100"><path class="theirs" d="M0 96"/><path class="line" d="M0 96"/></svg><i class="needle" aria-hidden="true"></i><p class="legend" aria-hidden="true"><i></i>Reference<i></i>Rebuilt</p><input type="range" min="0" max="1000" value="0" aria-label="Move through the Pfft film"></div>
-        <p class="score"><span>Motion 126 of 128, craft 94%</span><a href="https://metro.solardigital.com.ua/">Open the original</a></p>
+      <p class="idea">A metro that never came became a post by tube.</p>
+      <dl class="facts" hidden><div class="wide"><dt>Pfft</dt><dd>A metro that never came became a post by tube.</dd></div><div><dt>Kept</dt><dd>Structure, scroll, rhythm, type sizes, black and white</dd></div><div><dt>Swapped</dt><dd>Pigeon, words, map, signs, pictures, code</dd></div><div><dt>How close</dt><dd>126 of 128 measured moves match within 5%.</dd></div><div><dt>Original by</dt><dd><a href="https://metro.solardigital.com.ua/">SOLAR Digital</a>. Not connected to WebMold</dd><dd class="out"><a href="https://metro.solardigital.com.ua/">Open the original</a></dd></div></dl>
+    </article>
+    <article class="pair" id="pair-ostrel" data-film="ostrel" data-name="Ostrel">
+      <div class="duo" style="--cut: 0.4673; --gap: 0.0654">
+        <p class="tag"><b>Reference</b><span><a href="https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project">Zajno</a>: Władysław, Mike and Vito</span></p>
+        <p class="tag ours"><b>Rebuilt</b><span>Ostrel<i>, a tool for circuit boards</i></span></p>
+        <div class="film lit"><video data-src="films/ostrel-pair.mp4" data-full="films/ostrel-pair.mp4" data-tall="films/ostrel-pair-tall" data-high="1254" data-ratio="2.667" width="1600" height="600" poster="films/ostrel-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original concept by Zajno: a metal heart turns white and lands in the drawing of a chest. Right, Ostrel: a metal tool turns black and lands in the drawing of a circuit board. Both move in step"></video><a class="look" href="#compare/ostrel" aria-label="Compare Ostrel with the original"><span>Compare</span></a><button class="play" type="button">Pause</button></div>
       </div>
-  </article>
-  <article class="pair">
-    <div class="duo" style="--cut: 0.4673; --gap: 0.0654">
-      <p class="tag"><b>Reference</b><span><a href="https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project">Zajno</a>: Władysław, Mike and Vito</span></p>
-      <p class="tag ours"><b>Rebuilt by an agent</b><span>Ostrel, a tool for circuit boards</span></p>
-      <div class="film"><video data-src="films/ostrel-pair.mp4" data-tall="films/ostrel-pair-tall" data-high="1254" width="1600" height="600" poster="films/ostrel-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original concept by Zajno: a metal heart turns white and lands in the drawing of a chest. Right, Ostrel: a metal tool turns black and lands in the drawing of a circuit board. Both move in step"></video><button class="play" type="button">Pause</button></div>
-    </div>
-      <div class="strip" data-film="ostrel">
-        <p class="now"><span>Same second on both</span><output>0.0 s</output></p>
-        <div class="trace"><svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 100"><path class="theirs" d="M0 96"/><path class="line" d="M0 96"/></svg><i class="needle" aria-hidden="true"></i><p class="legend" aria-hidden="true"><i></i>Reference<i></i>Rebuilt</p><input type="range" min="0" max="1000" value="0" aria-label="Move through the Ostrel film"></div>
-        <p class="score"><span>3D, so not scored</span><a href="demo/ostrel/">Open ours, live</a></p>
+      <p class="idea">A printed heart became a tool for circuit boards.</p>
+      <dl class="facts" hidden><div class="wide"><dt>Ostrel</dt><dd>A printed heart became a tool for circuit boards.</dd></div><div><dt>Kept</dt><dd>Layout, rhythm, the opening layer, the object that lands in a drawing</dd></div><div><dt>Swapped</dt><dd>Tool, words, colors, drawings, code</dd></div><div><dt>How close</dt><dd>Not measured. Its tool is 3D, matched by eye.</dd></div><div><dt>Original by</dt><dd><a href="https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project">Władysław for Zajno</a>, with 3D by Mike and animation by Vito. Zajno is not connected to WebMold</dd><dd class="out"><a href="https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project">Open the original</a> <a href="demo/ostrel/">Open ours, live</a></dd></div></dl>
+    </article>
+    <article class="pair" id="pair-noctave" data-film="noctave" data-name="Noctave">
+      <div class="duo" style="--cut: 0.4612; --gap: 0.0775">
+        <p class="tag"><b>Reference</b><span><a href="https://bear.plus/">Bearplus</a> and Kenny Ho<i>, for <a href="https://unitedcarriers.com">United Carriers</a></i></span></p>
+        <p class="tag ours"><b>Rebuilt</b><span>Noctave<i>, a pair of headphones</i></span></p>
+        <div class="film lit"><video data-src="films/noctave-pair.mp4" data-full="films/noctave-pair.mp4" data-tall="films/noctave-pair-tall" data-high="1058" data-ratio="3.2" width="1600" height="500" poster="films/noctave-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site of United Carriers: a crane loads a container onto a truck, then a ship crosses the sea. Right, Noctave: the same crane, truck and ship move a pair of headphones"></video><a class="look" href="#compare/noctave" aria-label="Compare Noctave with the original"><span>Compare</span></a><button class="play" type="button">Pause</button></div>
       </div>
-  </article>
-  <article class="pair">
-    <div class="duo" style="--cut: 0.4612; --gap: 0.0775">
-      <p class="tag"><b>Reference</b><span><a href="https://bear.plus/">Bearplus</a> and Kenny Ho, for <a href="https://unitedcarriers.com">United Carriers</a></span></p>
-      <p class="tag ours"><b>Rebuilt by an agent</b><span>Noctave, a pair of headphones</span></p>
-      <div class="film"><video data-src="films/noctave-pair.mp4" data-tall="films/noctave-pair-tall" data-high="1058" width="1600" height="500" poster="films/noctave-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site of United Carriers: a crane loads a container onto a truck, then a ship crosses the sea. Right, Noctave: the same crane, truck and ship move a pair of headphones"></video><button class="play" type="button">Pause</button></div>
-    </div>
-      <div class="strip" data-film="noctave">
-        <p class="now"><span>Same second on both</span><output>0.0 s</output></p>
-        <div class="trace"><svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 100"><path class="theirs" d="M0 96"/><path class="line" d="M0 96"/></svg><i class="needle" aria-hidden="true"></i><p class="legend" aria-hidden="true"><i></i>Reference<i></i>Rebuilt</p><input type="range" min="0" max="1000" value="0" aria-label="Move through the Noctave film"></div>
-        <p class="score"><span>3D, so not scored</span><a href="https://unitedcarriers.com">Open the original</a></p>
+      <p class="idea">A freight container became a pair of headphones.</p>
+      <dl class="facts" hidden><div class="wide"><dt>Noctave</dt><dd>A freight container became a pair of headphones.</dd></div><div><dt>Kept</dt><dd>Structure, scroll, type scale. The colors too, so this one is closer than we now allow</dd></div><div><dt>Swapped</dt><dd>Headphones, words, pictures, 3D models, code</dd></div><div><dt>How close</dt><dd>Not measured. The moving parts are 3D, matched by eye.</dd></div><div><dt>Original by</dt><dd><a href="https://bear.plus/">Bearplus</a>, designed by Kenny Ho, for <a href="https://unitedcarriers.com">United Carriers</a>. Neither is connected to WebMold</dd><dd class="out"><a href="https://unitedcarriers.com">Open the original</a></dd></div></dl>
+    </article>
+    <article class="pair" id="pair-bilge" data-film="bilge" data-name="Bilge &amp; Daughters">
+      <div class="duo phones">
+        <p class="tag"><b>Reference</b><span><a href="https://www.chaingpt.org/">ChainGPT</a></span></p>
+        <p class="tag ours"><b>Rebuilt</b><span>Bilge &amp; Daughters<i>, repairs under water</i></span></p>
+        <div class="film lit"><video data-src="films/bilge-pair.mp4" data-full="films/bilge-pair.mp4" data-tall="films/bilge-pair-tall" data-high="820" data-ratio="3.2" width="1600" height="500" poster="films/bilge-pair.jpg" muted loop playsinline preload="none" aria-label="Left, the original site of ChainGPT: a robot turns, then a cube shows one product after another. Right, Bilge &amp; Daughters: an octopus in a brass diving helmet turns, then holds one job after another. Both scroll in step"></video><a class="look" href="#compare/bilge" aria-label="Compare Bilge &amp; Daughters with the original"><span>Compare</span></a><button class="play" type="button">Pause</button></div>
       </div>
-  </article>
+      <p class="idea">A robot with nine tools became an octopus in a diving helmet.</p>
+      <dl class="facts" hidden><div class="wide"><dt>Bilge &amp; Daughters</dt><dd>A robot with nine tools became an octopus in a diving helmet.</dd></div><div><dt>Kept</dt><dd>Structure, scroll, waits, the pinned figure in the middle</dd></div><div><dt>Swapped</dt><dd>Octopus, words, pictures, colors, fonts, code</dd></div><div><dt>How close</dt><dd>64 of 64 measured moves match within 5%. The 3D is matched by eye.</dd></div><div><dt>Original by</dt><dd><a href="https://www.chaingpt.org/">ChainGPT</a>. Not connected to WebMold</dd><dd class="out"><a href="https://www.chaingpt.org/">Open the original</a></dd></div></dl>
+    </article>
+  </div></div>
 </section>
 
-<section class="problem" id="problem">
-  <div class="words">
-    <h2>It looks right until you&nbsp;scroll.</h2>
-    <p>The colors match. The type is close. Then the pinned block lets go too early, and four cards arrive at once instead of one by one. Your agent has already told you it is finished.</p>
-    <p class="aside">The page is Tiffle, a made-up lunch box we built. We broke a copy on purpose, in those two places. The check was not told. It found both, on both screen sizes.</p>
-  </div>
-  <div class="bench">
-    <div class="bench-top">
-      <div class="tabs" role="tablist" aria-label="Which scene"><button role="tab" id="scene-cards" aria-controls="bench-view" aria-selected="true">Four cards</button><button role="tab" id="scene-pin" aria-controls="bench-view" aria-selected="false" tabindex="-1">Pinned block</button><i aria-hidden="true"></i></div>
-      <button class="flip" type="button" role="switch" aria-checked="false"><span>By eye</span><i aria-hidden="true"></i><span>Checked</span></button>
-    </div>
-    <div class="glass" id="bench-view" role="tabpanel" aria-labelledby="scene-cards"><img src="pictures/bench.jpg" width="1440" height="900" alt="Four cards on the Tiffle page" loading="lazy"><iframe data-late="demo/tiffle-by-eye/" title="The copy with two mistakes" tabindex="-1" inert></iframe><iframe data-late="demo/tiffle/" title="The page that passed the check" tabindex="-1" inert class="away"></iframe></div>
-    <div class="bench-read">
-      <div class="lanes" aria-hidden="true"></div>
-      <div class="verdict" aria-live="polite"><p class="delta"><output>9.6%</output><span>off, limit 5%</span></p><p class="why"></p></div>
-    </div>
-  </div>
+<section class="why" id="why">
+  <h2 data-in="words">Why WebMold&nbsp;exists</h2>
+  <div class="row"><i class="rule" data-in="line"></i><h3 data-in="rise">The problem</h3><p data-read>AI coding tools look at a screenshot and guess. The colors look close, then you scroll and the animations break, cards jump in all at once, and the phone view is a mess.</p></div>
+  <div class="row fix"><i class="rule" data-in="line"></i><h3 data-in="rise">The fix</h3><p data-read>WebMold measures how the real page actually moves, helps your AI swap in your own brand and photos, and films both side by side so you can see the truth before you ship.</p></div>
 </section>
 
-<section class="how" id="how">
-  <div class="head"><h2>Four commands.</h2><p>The first one teaches your agent. After the scan you say one sentence, and it goes to work.</p></div>
-  <div class="desk">
-    <div class="commands" role="tablist" aria-label="The four commands" aria-orientation="vertical"></div>
-    <noscript><ul class="plain"><li><code>webmold init</code> Teaches your agent the method</li><li><code>webmold scan &lt;url&gt;</code> Reads the page at desktop and phone size</li><li><code>webmold check &lt;ref&gt; &lt;yours&gt;</code> Gives two scores and a line for everything off</li><li><code>webmold compare &lt;ref&gt; &lt;yours&gt;</code> Films both pages with the scores underneath</li></ul></noscript>
-    <div class="screen" id="screen" role="tabpanel" tabindex="0"></div>
+<section class="start" id="start">
+  <div class="start-words">
+    <h2 data-in="words">Your first page, in four&nbsp;steps.</h2>
+    <div class="need" data-in="rise"><h3>What you need</h3><ul><li><a href="https://nodejs.org">Node 22</a> or newer, it is free</li><li>Chrome or Edge</li><li>An AI coding agent, like Claude Code or&nbsp;Cursor</li></ul></div>
   </div>
-  <div class="sentence">
-    <p class="who">Between scan and check, you say</p>
-    <blockquote>Rebuild this page for my brand with the webmold skill. My photos and prices are in ./my-product.</blockquote>
-    <p>Your agent first writes three lines: what this is, who it is for, and the one idea only your brand could have. It waits for your yes. Then it writes code.</p>
-  </div>
-</section>
-
-<section class="report" id="report">
-  <div class="head"><h2>The report is for&nbsp;you.</h2><p>This is the scan of <a href="practice-page/">our practice page</a>, with its real numbers. Point at a bar to see how that part moves.</p></div>
-  <div class="panel"><p class="wait">The report needs scripts to run.</p></div>
-</section>
-
-<section class="showcase" id="showcase">
-  <div class="head"><h2>Same moves. Another&nbsp;world.</h2><p>What we kept and what we changed on the five pages at the top. In the sixth pair both pages are ours.</p></div>
-
-  <div class="twins threes">
-    <div class="about">
-      <div><h3>Bilge &amp; Daughters</h3><p>A robot with nine tools became an octopus in a diving helmet. Eight arms and a beak make nine, too.</p></div>
-      <dl>
-        <div><dt>Kept</dt><dd>Structure, scroll, waits, the pinned figure in the middle</dd></div>
-        <div><dt>New</dt><dd>Octopus, words, pictures, colors, fonts, code</dd></div>
-        <div><dt>Off by</dt><dd>Motion 64 of 64, first try 63. Craft 93%, first try 89%. The 3D is not scored, and 28 more scenes could not be proven</dd></div>
-        <div><dt>Look for</dt><dd>The color she turns for each job</dd></div>
-        <div><dt>Original by</dt><dd><a href="https://www.chaingpt.org/">ChainGPT</a>. Not connected to WebMold</dd></div>
-      </dl>
-    </div>
-    <div class="about">
-      <div><h3>Odd Glove</h3><p>A comedian’s open head became a suitcase that nobody picked up. It has a face, and everything in it climbs out.</p></div>
-      <dl>
-        <div><dt>Kept</dt><dd>Layout, the peel, both paper tears, the order of things</dd></div>
-        <div><dt>New</dt><dd>Suitcase, words, objects, colors, code</dd></div>
-        <div><dt>Off by</dt><dd>Mostly 3D, rebuilt by eye. Only 3 scenes could be scored, and all 3 match. Craft 96%, first try 93%</dd></div>
-        <div><dt>Look for</dt><dd>The locks when the case gets a fright</dd></div>
-        <div><dt>Original by</dt><dd><a href="https://www.itsoffbrand.com/">OFF+BRAND</a>, for <a href="https://www.trevornoah.com/">Trevor Noah</a>. Neither is connected to WebMold</dd></div>
-      </dl>
-    </div>
-    <div class="about">
-      <div><h3>Pfft</h3><p>A brand for a metro that Odesa never got became a brand for a tube post that nobody will build.</p></div>
-      <dl>
-        <div><dt>Kept</dt><dd>Structure, scroll, rhythm, type sizes, black and white</dd></div>
-        <div><dt>New</dt><dd>Pigeon, words, map, signs, pictures, code</dd></div>
-        <div><dt>Off by</dt><dd>Motion 126 of 128, first try 122. Craft 94%, first try 88%. The original lays itself out differently from visit to visit, and on some of them we scored far lower</dd></div>
-        <div><dt>Look for</dt><dd>Gerald, the pigeon on the pedestal</dd></div>
-        <div><dt>Original by</dt><dd><a href="https://metro.solardigital.com.ua/">SOLAR Digital</a>. Not connected to WebMold</dd></div>
-      </dl>
-    </div>
-  </div>
-
-  <div class="pockets">
-    <h3>The same three on a phone</h3>
-    <figure><div class="film"><video data-src="films/bilge-pair-tall.mp4" width="780" height="820" poster="films/bilge-pair-tall.jpg" muted loop playsinline preload="none" aria-label="Bilge &amp; Daughters on a phone, the original on the left and our version on the right"></video><button class="play" type="button">Pause</button></div><figcaption><span>ChainGPT</span><span>Bilge &amp; Daughters</span></figcaption></figure>
-    <figure><div class="film"><video data-src="films/oddglove-pair-tall.mp4" width="780" height="820" poster="films/oddglove-pair-tall.jpg" muted loop playsinline preload="none" aria-label="Odd Glove on a phone, the original on the left and our version on the right"></video><button class="play" type="button">Pause</button></div><figcaption><span>OFF+BRAND, for Trevor Noah</span><span>Odd Glove</span></figcaption></figure>
-    <figure><div class="film"><video data-src="films/pfft-pair-tall.mp4" width="780" height="820" poster="films/pfft-pair-tall.jpg" muted loop playsinline preload="none" aria-label="Pfft on a phone, the original on the left and our version on the right"></video><button class="play" type="button">Pause</button></div><figcaption><span>SOLAR Digital</span><span>Pfft</span></figcaption></figure>
-  </div>
-
-  <div class="twins">
-    <div class="about">
-      <div><h3>Ostrel</h3><p>A printed heart became a tool that sits on a circuit board all night and waits for the fault.</p></div>
-      <dl>
-        <div><dt>Kept</dt><dd>Layout, rhythm, the opening layer, the object that lands in a drawing</dd></div>
-        <div><dt>New</dt><dd>Tool, words, colors, drawings, code</dd></div>
-        <div><dt>Off by</dt><dd>Not scored. Its tool is 3D, and WebMold cannot measure 3D</dd></div>
-        <div><dt>Try this</dt><dd><a href="demo/ostrel/">Open Ostrel</a> and stop halfway through the green layer</dd></div>
-        <div><dt>Original by</dt><dd><a href="https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project">Władysław for Zajno</a>, with 3D by Mike and animation by Vito. Zajno is not connected to WebMold</dd></div>
-      </dl>
-    </div>
-    <div class="about">
-      <div><h3>Noctave</h3><p>Headphones, moved the way a freight company moves a container.</p></div>
-      <dl>
-        <div><dt>Kept</dt><dd>Structure, scroll, type scale. The colors too, so this one is closer than we now allow</dd></div>
-        <div><dt>New</dt><dd>Headphones, words, pictures, 3D models, code</dd></div>
-        <div><dt>Off by</dt><dd>Not scored. It is one long 3D film</dd></div>
-        <div><dt>Try this</dt><dd>Watch what the ship is made of</dd></div>
-        <div><dt>Original by</dt><dd><a href="https://bear.plus/">Bearplus</a>, designed by Kenny Ho, for <a href="https://unitedcarriers.com">United Carriers</a>. Neither is connected to WebMold</dd></div>
-      </dl>
-    </div>
-  </div>
-
-  <article class="case first">
-    <div class="film"><video data-src="films/tiffle.mp4" poster="films/tiffle.jpg" muted loop playsinline preload="none" aria-label="The film webmold compare made: Rungby on the left, Tiffle on the right, scrolling together, with both scores underneath"></video><button class="play" type="button">Pause</button></div>
-    <div class="about">
-      <div><h3>Tiffle</h3><p>A page for a ladder became a page for a lunch box. No 3D here, so every move has a number. This is the film <code>webmold compare</code> made, with only the black edges cut off.</p></div>
-      <dl>
-        <div><dt>Kept</dt><dd>Structure, scroll, waits, hovers, tabs and folds</dd></div>
-        <div><dt>New</dt><dd>Product, words, drawings, colors, fonts</dd></div>
-        <div><dt>Off by</dt><dd>Motion 28 of 28. Craft 100 of 100, after one round of fixes</dd></div>
-        <div><dt>Try this</dt><dd><a href="demo/tiffle/">Open Tiffle</a> and scroll until the okra comes out</dd></div>
-        <div><dt>Learned from</dt><dd><a href="practice-page/">Rungby</a>, our own practice page. The agent we build WebMold with made both, so this is an easy case</dd></div>
-      </dl>
-    </div>
-  </article>
-</section>
-
-<section class="transplant" id="transplant">
-  <div class="head"><h2>A new logo on an old page fools&nbsp;nobody.</h2><p>Every part of a page has a job. We keep the job and give it to something from your world. This is how Ostrel got its parts.</p></div>
-  <div class="matrix">
-    <table>
-      <thead><tr><th scope="col">The job</th><th scope="col">It was</th><th scope="col">On Ostrel it became</th></tr></thead>
-      <tbody>
-        <tr data-shot="mask"><th scope="row"><button type="button">A layer you look through</button></th><td>A sheet of tissue</td><td>A sheet of solder mask</td></tr>
-        <tr data-shot="dial"><th scope="row"><button type="button">A measurement around the object</button></th><td>Degrees</td><td>Microseconds</td></tr>
-        <tr data-shot="vias"><th scope="row"><button type="button">Texture at the edge</button></th><td>Cells</td><td>Holes in a circuit board</td></tr>
-        <tr data-shot="bench"><th scope="row"><button type="button">Proof from the inside</button></th><td>An X-ray</td><td>The tool on a workbench</td></tr>
-        <tr data-shot="board"><th scope="row"><button type="button">The place where the object lands</button></th><td>A chest</td><td>The middle of a circuit board</td></tr>
-      </tbody>
-    </table>
-    <figure class="lens"><div class="stack"><img class="on" src="pictures/mask.jpg" width="1000" height="800" alt=""></div><figcaption>Solder mask covers a circuit board and leaves holes for the parts. Here the tool comes up through one.</figcaption></figure>
-  </div>
-  <div class="rules">
-    <p><b>Your photos have to belong, too.</b> A small tool measures each photo and matches its background and light to the page. It cannot fix blur or a bad angle.</p>
-    <p><b>No facts? Then no fake ones.</b> Every number, quote and logo slot gets something true, or it goes. We have tried this on brands we made up, not yet on a real product.</p>
-  </div>
-</section>
-
-<section class="numbers" id="numbers">
-  <div class="lead">
-    <h2><span class="huge">65%</span></h2>
-    <div class="lead-words"><p class="claim">That is how many moving parts we could prove on five sites WebMold had never seen: 37 of 57. Expect this one.</p><svg class="ticks" role="img" aria-label="57 marks, 37 of them filled"></svg></div>
-  </div>
-  <div class="row">
-    <div><b>3</b><p>silent misses. Moving parts it missed on those five sites without a warning. We look for these first, because a tool that is wrong and quiet is the worst kind.</p></div>
-    <div><b>89%</b><p>on the 14 sites we practiced on, 281 of 315. Better, because we had seen them before.</p></div>
-    <div><b data-tests>164<small>/164</small></b><p>of our own automatic tests pass. They run WebMold on pages where we know the right answer.</p></div>
-  </div>
-  <div class="scored">
-    <div><h3>Scored</h3><ul><li>Distance, position and curve of each move, within 5%</li><li>Waits, within 0.12 seconds</li><li>Craft, as a second score: type, layout, contrast, links, the phone, and the habits that give a generated page away</li></ul></div>
-    <div><h3>Not scored</h3><ul><li>3D, canvas and video</li><li>Loops, demos and small drawings</li><li>Your colors and your words</li><li>Whether the page is beautiful</li></ul></div>
-  </div>
-</section>
-
-<section class="choose" id="choose">
-  <div class="head"><h2>When something else is the better&nbsp;choice.</h2></div>
-  <div class="table"><table>
-    <thead><tr><td></td><th scope="col">WebMold</th><th scope="col">A hosted rebuild service</th><th scope="col">Your agent and a link</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Start</th><td data-of="WebMold"><span>Terminal and Node 22</span></td><td data-of="Hosted" class="wins"><span>One line and a sign-in</span></td><td data-of="Agent alone" class="wins"><span>Nothing to install</span></td></tr>
-      <tr><th scope="row">Price</th><td data-of="WebMold" class="wins"><span>Free</span></td><td data-of="Hosted"><span>Free tries, then a plan</span></td><td data-of="Agent alone"><span>Your agent’s plan</span></td></tr>
-      <tr><th scope="row">Account</th><td data-of="WebMold" class="wins"><span>None</span></td><td data-of="Hosted"><span>Usually</span></td><td data-of="Agent alone" class="wins"><span>None</span></td></tr>
-      <tr><th scope="row">Page limit</th><td data-of="WebMold" class="wins"><span>None from us</span></td><td data-of="Hosted"><span>Usually monthly</span></td><td data-of="Agent alone" class="wins"><span>None</span></td></tr>
-      <tr><th scope="row">Tells you what moves wrong</th><td data-of="WebMold" class="wins"><span>Each scene, with a number</span></td><td data-of="Hosted"><span>Differs. Ask for their limit</span></td><td data-of="Agent alone"><span>By eye</span></td></tr>
-      <tr><th scope="row">Something to send a client</th><td data-of="WebMold" class="wins"><span>A film with the scores</span></td><td data-of="Hosted"><span>Differs</span></td><td data-of="Agent alone"><span>Screenshots</span></td></tr>
-      <tr><th scope="row">Examples to look at</th><td data-of="WebMold"><span>Six</span></td><td data-of="Hosted" class="wins"><span>Many</span></td><td data-of="Agent alone"><span>None</span></td></tr>
-      <tr><th scope="row">Exact copies</th><td data-of="WebMold"><span>No. The skill refuses words and pictures</span></td><td data-of="Hosted"><span>Some, for pages you own</span></td><td data-of="Agent alone"><span>Differs</span></td></tr>
-    </tbody>
-  </table></div>
-  <div class="rules">
-    <p><b>Take a hosted service if</b> you do not want a terminal, need an exact copy of your own site, or want a finished template today.</p>
-    <p><b>Take WebMold if</b> the way it moves matters and somebody will ask you to prove it.</p>
-  </div>
-  <p class="date">A square marks the easier answer in a row. Read from public pages of hosted services on 29 December 2026. We did not test them.</p>
-</section>
-
-<section class="questions" id="questions">
-  <h2>Questions</h2>
-  <div class="folds">
-    <div class="fold"><button aria-expanded="false" aria-controls="q1">Am I allowed to do this?</button><div class="body" id="q1"><div><p>Learning from structure and motion is common. Words, names, logos, pictures, code and fonts belong to their owners, and a very recognizable look can be protected too. The skill tells your agent to leave them, and the check points out sentences, pictures and the name if they stayed. This is not legal advice.</p></div></div></div>
-    <div class="fold"><button aria-expanded="false" aria-controls="q2">What leaves my computer?</button><div class="body" id="q2"><div><p>WebMold sends us nothing. Your Chrome opens the pages you name. Your coding agent sends what it reads to its own AI service, as it always does.</p></div></div></div>
-    <div class="fold"><button aria-expanded="false" aria-controls="q3">Will it read every site?</button><div class="body" id="q3"><div><p>No. Pages behind a login and pages drawn in 3D or canvas are out. The report says what it could not read, and three times in our last test it did not even say that.</p></div></div></div>
-    <div class="fold"><button aria-expanded="false" aria-controls="q4">Which agents and which computers?</button><div class="body" id="q4"><div><p>It installs instructions for Claude Code, Cursor and Codex. We build with Claude Code and have not tried the other two. It is built and tested on Windows. It should run on Mac and Linux, but we have not tried that either.</p></div></div></div>
-    <div class="fold"><button aria-expanded="false" aria-controls="q5">How long does it take?</button><div class="body" id="q5"><div><p>Our practice page takes 17 seconds to scan. A big page takes one to two minutes, sometimes longer. Building takes your agent much longer than that, and we have no fair number for it yet.</p></div></div></div>
-    <div class="fold"><button aria-expanded="false" aria-controls="q6">Do I need to code?</button><div class="body" id="q6"><div><p>You need a terminal and a coding agent. The agent writes the page. You choose the reference, bring the facts and say no a few times.</p></div></div></div>
-    <div class="fold"><button aria-expanded="false" aria-controls="q7">Does a high score mean a good page?</button><div class="body" id="q7"><div><p>No. It means the motion matches and there are few mistakes. Whether the page has an idea is up to you.</p></div></div></div>
-    <div class="fold"><button aria-expanded="false" aria-controls="q8">What is the catch?</button><div class="body" id="q8"><div><p>None in the price, because we have no servers to pay for. The catch is the 65%.</p></div></div></div>
-  </div>
-</section>
-
-<section class="last" id="try">
-  <h2>Try it on our page&nbsp;first.</h2>
-  <div class="last-words">
-    <p>Scan our practice page, then open your report next to ours. You should get 28 of 28. If it works there, try a page you admire.</p>
-    <div class="command long"><code><i aria-hidden="true">$</i> <span id="try-line">npx webmold scan ./site/practice-page</span></code><button class="copy" type="button" data-copy="npx webmold scan ./site/practice-page" id="try-copy"><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button></div>
-    <p class="fine"><a href="practice-page/">Look at the practice page</a></p>
-  </div>
-</section>
-
-<section class="credits" id="credits">
-  <div class="learned">
-    <h2>The brands are made up. The people we learned from are&nbsp;not.</h2>
-    <p><b>Bilge &amp; Daughters</b> is a made-up firm. Its layout and motion were learned from <a href="https://www.chaingpt.org/">chaingpt.org</a>. The words, octopus, pictures, colors and code are ours. ChainGPT is not connected to WebMold.</p>
-    <p><b>Odd Glove</b> is a made-up office. Its layout and motion were learned from <a href="https://www.trevornoah.com/">trevornoah.com</a>, built by <a href="https://www.itsoffbrand.com/">OFF+BRAND</a>. The words, suitcase, pictures, colors and code are ours. Neither Trevor Noah nor OFF+BRAND is connected to WebMold, and neither recommends it.</p>
-    <p><b>Pfft</b> is a made-up post for a made-up town. Its layout and motion were learned from <a href="https://metro.solardigital.com.ua/">metro.solardigital.com.ua</a> by SOLAR Digital. The words, pigeon, pictures, map and code are ours. SOLAR Digital is not connected to WebMold.</p>
-    <p><b>Ostrel(Tap)</b> is a made-up product. Its layout and scroll were learned from <a href="https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project">a concept by Władysław for Zajno</a>, with 3D by Mike and animation by Vito. The words, colors, tool, drawings and code are ours. Zajno is not connected to WebMold.</p>
-    <p><b>Noctave Works</b> is a made-up product. Its structure, scroll, type scale and colors were learned from <a href="https://unitedcarriers.com">unitedcarriers.com</a>, built by <a href="https://bear.plus/">Bearplus</a> and designed by Kenny Ho. The words, headphones, pictures, 3D models and code are ours. Neither United Carriers nor Bearplus is connected to WebMold.</p>
-    <p><b>The original pages in the films</b> are shown so you can compare. They belong to their makers and are not part of our MIT license.</p>
-    <p><b>Rungby</b> and <b>Tiffle</b> are ours from the first line.</p>
-  </div>
-  <div class="removal">
-    <h3>Is this your work?</h3>
-    <p>If something here is too close to it, or you would rather not be named, write to <b>[removal address]</b>. Send us the link and tell us what is yours. You do not need a lawyer or a form.</p>
-    <p>We take it offline first and talk about it second.</p>
-  </div>
+  <ol class="steps">
+    <li><b class="n" aria-hidden="true">01</b><div class="do">
+      <h3 data-in="rise">Install it once</h3>
+      <p data-in="rise">Open your project folder in a terminal and paste this. An empty folder is fine.</p>
+      <div data-in="rise"><button class="cmd lit" type="button" data-copy="npx webmold init"><code>npx webmold init</code><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button></div>
+      <p class="tip" data-in="rise">New to this? On Windows, right-click the folder and choose Open in Terminal. On a Mac, drag the folder onto the Terminal icon.</p>
+    </div></li>
+    <li><b class="n" aria-hidden="true">02</b><div class="do">
+      <h3 data-in="rise">Pick a site you love</h3>
+      <p data-in="rise">Paste its link. WebMold reads the layout, the colors and the animations.</p>
+      <div data-in="rise"><div class="cmd lit open"><code>npx webmold scan</code><input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste any link" aria-label="The link of a site you love"><button type="button" data-copy="npx webmold scan your-link.com" data-line="npx webmold scan {}" aria-label="Copy the scan command"><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button></div></div>
+      <p class="tip" data-in="rise">It takes a minute or two.</p>
+    </div></li>
+    <li><b class="n" aria-hidden="true">03</b><div class="do">
+      <h3 data-in="rise">Tell your AI what to make</h3>
+      <p data-in="rise">Put your photos and a short note about your brand in a folder called <b>my-brand</b>. Then paste this into Claude Code or Cursor.</p>
+      <div data-in="rise"><button class="cmd lit say" type="button" data-copy="" data-line="Clone {} with the webmold skill and transplant my own brand into it. My photos and notes are in ./my-brand. Use only those facts. Build it in ./my-site."><code>Clone <span class="slot">your-link.com</span> with the webmold skill and transplant my own brand into it. My photos and notes are in ./my-brand. Use only those facts. Build it in ./my-site.</code><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button></div>
+    </div></li>
+    <li><b class="n" aria-hidden="true">04</b><div class="do">
+      <h3 data-in="rise">Check it and get your film</h3>
+      <p data-in="rise">Both pages scroll side by side, and you get a video you can share.</p>
+      <div data-in="rise"><button class="cmd lit" type="button" data-copy="" data-line="npx webmold compare {} ./my-site"><code>npx webmold compare <span class="slot">your-link.com</span> ./my-site</code><span class="roll"><span>Copy</span><span aria-hidden="true">Copied</span></span></button></div>
+      <p class="tip" data-in="rise"><b>./my-site</b> is the folder your AI built.</p>
+    </div></li>
+  </ol>
 </section>
 </main>
 
 <footer>
-  <nav aria-label="The tool"><h3>Tool</h3><a href="#how">Four commands</a><a href="#report">The report</a><a href="#questions">Questions</a></nav>
-  <nav aria-label="The proof"><h3>Proof</h3><a href="practice-page/">Practice page</a><a href="#showcase">Showcase</a><a href="#numbers">Numbers</a></nav>
-  <nav aria-label="The project"><h3>Project</h3><a href="https://github.com/JaiManjhi/webmold">GitHub</a><a href="https://github.com/JaiManjhi/webmold/blob/main/LICENSE">MIT license</a><a href="#credits">Credits and removal</a></nav>
-  <p>© 2026 The WebMold authors</p>
+  <a href="https://github.com/JaiManjhi/webmold">GitHub</a>
+  <a href="https://github.com/JaiManjhi/webmold#readme">Docs</a>
+  <a href="numbers.html">Test results</a>
+  <a href="credits.html">Credits &amp; Removal</a>
+  <a href="https://github.com/JaiManjhi/webmold/blob/main/LICENSE">MIT License</a>
 </footer>
-<p class="said" role="status"></p>
-<div class="grain" aria-hidden="true"></div>
-<script src="site.js" type="module"></script>
+<p class="said" role="status" id="said"></p>
+<script src="site.js" type="module" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

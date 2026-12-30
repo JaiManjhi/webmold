@@ -1,8 +1,8 @@
-// The WebMold site. No libraries. One scroll position goes in, and every number on the page comes from a real file or a live page.
-const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width: 600px)');
-const safe = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), get = (name) => fetch(`data/${name}.json`).then((r) => r.json()), count = (n) => Math.round(n).toLocaleString('en-US');
-const root = document.documentElement, frame = () => new Promise(requestAnimationFrame);
+// The WebMold site. No libraries. The scroll position goes in, and transform, opacity and clip-path come out.
+const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)], root = document.documentElement;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mod = (a, n) => ((a % n) + n) % n, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, narrow = matchMedia('(max-width: 760px)');
+const near = (el, act, margin = '900px 0px') => new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); act(); } }, { rootMargin: margin }).observe(el);
+const inside = (el, act, threshold = 0) => new IntersectionObserver(([e]) => act(e.isIntersecting), { threshold }).observe(el);
 
 // ---------- one scroll listener for everything ----------
 const drawn = []; let waiting = false;
@@ -12,178 +12,213 @@ addEventListener('scroll', ask, { passive: true }); addEventListener('resize', a
 // ---------- copy ----------
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
-  const word = $('.roll span + span', b), ok = await navigator.clipboard.writeText(b.dataset.copy).then(() => true, () => false);
-  word.textContent = ok ? 'Copied' : 'Press Ctrl C'; $('.said').textContent = ok ? `Copied: ${b.dataset.copy}` : 'Could not copy';
-  b.classList.add('done'); clearTimeout(b.timer); b.timer = setTimeout(() => b.classList.remove('done'), 1500);
+  const bar = b.closest('.cmd') ?? b, word = $('.roll span + span', b), ok = await navigator.clipboard.writeText(b.dataset.copy).then(() => true, () => false);
+  word.textContent = ok ? 'Copied' : 'Ctrl C'; $('#said').textContent = ok ? `Copied: ${b.dataset.copy}` : 'Could not copy';
+  bar.classList.remove('done'); void bar.offsetWidth; bar.classList.add('done'); clearTimeout(bar.timer); bar.timer = setTimeout(() => bar.classList.remove('done'), 1700);
 });
 
-// ---------- tabs: arrow keys and a line that slides under the open one ----------
-function tabs(list, open, keys = ['ArrowRight', 'ArrowLeft']) {
-  const all = $$('[role=tab]', list), mark = $(':scope > i', list); let now = all.find((t) => t.ariaSelected === 'true') ?? all[0];
-  const place = () => { if (mark) mark.style.transform = `translateX(${now.offsetLeft}px) scaleX(${now.offsetWidth / 100})`; };
-  const show = (t, quiet) => { now = t; for (const o of all) { o.ariaSelected = String(o === t); o.setAttribute('aria-selected', o === t); o.tabIndex = o === t ? 0 : -1; } place(); if (!quiet) open(all.indexOf(t)); };
-  list.addEventListener('click', (e) => { const t = e.target.closest('[role=tab]'); if (t && t !== now) show(t); });
-  list.addEventListener('keydown', (e) => { const step = keys.indexOf(e.key); if (step < 0) return; e.preventDefault(); const t = all[(all.indexOf(now) + (step ? -1 : 1) + all.length) % all.length]; show(t); t.focus(); });
-  show(now, true); document.fonts.ready.then(place); new ResizeObserver(place).observe(list); setTimeout(() => list.classList.add('live'), 100);
-  return (i) => show(all[i]);
-}
-
-// ---------- the phone menu ----------
-const menu = $('.menu'); $$('nav a', menu).forEach((a, i) => a.style.setProperty('--n', i));
-$('.menu-open').addEventListener('click', () => menu.showModal());
-menu.addEventListener('click', (e) => { if (e.target.closest('a, .menu-close')) menu.close(); });
-matchMedia('(min-width: 901px)').addEventListener('change', () => menu.close());
-
-// ---------- the header and the ruler ----------
-const links = $$('.bar nav a').map((a) => [a, $(a.hash)]);
-drawn.push((y, vh) => { for (const [a, s] of links) { const r = s.getBoundingClientRect(); a.classList.toggle('here', r.top < vh * .4 && r.bottom > vh * .4); } });
-const ruler = $('.ruler'), reading = $('.ruler-now b'); let marks = 0;
-new ResizeObserver(() => { const n = Math.floor(root.scrollHeight / 500); if (n === marks || !ruler.offsetWidth) return; $$('span', ruler).forEach((s) => s.remove()); marks = n; for (let k = 1; k < n; k++) ruler.insertAdjacentHTML('beforeend', `<span style="top:${k * 500}px">${k * 500}</span>`); }).observe(document.body);
-drawn.push((y, vh) => { if (ruler.offsetWidth) reading.textContent = Math.round(y + vh / 2); });
-
-// ---------- real pages behind glass ----------
-/** Desktop pages are 1440 by 900, phone pages 390 by 844, scaled to the glass they sit in. */
-const fit = () => { const [w, h] = phone.matches ? [390, 844] : [1440, 900]; for (const g of $$('.glass')) { if (!$('iframe', g)) continue; g.style.setProperty('--fw', `${w}px`); g.style.setProperty('--fh', `${h}px`); g.style.setProperty('--k', g.clientWidth / w); } };
-const load = (f) => new Promise((done) => { f.addEventListener('load', async () => { await f.contentDocument.fonts.ready.catch(() => {}); await frame(); await frame(); done(f); }, { once: true }); f.src = f.dataset.src ?? f.dataset.late; });
-const go = (f, y) => f.contentWindow.scrollTo({ top: y, behavior: 'instant' });
-fit(); addEventListener('resize', fit);
-
-// ---------- 2. by eye or checked ----------
+// ---------- the link typed in step two is carried into steps three and four ----------
 {
-  const bench = $('.bench'), flip = $('.flip'), [bad, good] = $$('.bench iframe'), lanes = $('.lanes'), out = $('.delta output'), why = $('.why'); let scene = 0, checked = false, ready = false, inView = false, cards = [], shown = 0, clock = -400, before = 0;
-  /** Straight from the check of the two pages. The first number is the copy made by eye, the second the page that passed. */
-  const FACTS = () => phone.matches
-    ? [{ off: [15.2, .2], long: [1604, 2532] }, { off: [36.7, 0], long: [1604, 2532] }][scene]
-    : [{ off: [9.6, 1.8], long: [1710, 2700] }, { off: [36.7, 0], long: [1710, 2700] }][scene];
-  const WAITS = [[0, 0, 0, 0], [0, 110, 220, 330]]; let lasts = 700; const AXIS = [1150, 3400];
-  const words = () => scene ? (checked ? `Holds for <b>${count(FACTS().long[1])} px</b>, as on the reference.` : `Lets go after <b>${count(FACTS().long[0])} px</b>. The reference holds for ${count(FACTS().long[1])}.`) : (checked ? 'Each card waits <b>110 ms</b> for the one before, as on the reference.' : 'The cards wait <b>0 ms</b> for each other. The reference waits 110.');
-  const bars = (n) => scene ? `<i style="--from:0;--to:${FACTS().long[n] / AXIS[1]};--row:0"></i>` : WAITS[n].map((w, i) => `<i style="--from:${w / AXIS[0]};--to:${(w + lasts) / AXIS[0]};--row:${i}"></i>`).join('');
-  const strip = () => { const kind = scene ? 'lane one' : 'lane'; lanes.innerHTML = `<p class="${kind} first"><span>Reference</span><span class="bars">${bars(1)}</span></p><p class="${kind}"><span>This page</span><span class="bars">${bars(+checked)}</span></p><div class="head-line"><i></i></div><small>${scene ? `Scroll, 0 to ${count(AXIS[1])} px` : 'Time, 0 to 1,150 ms, shown at half speed'}</small>`; };
-  let tween = 0; const roll = () => { cancelAnimationFrame(tween); const from = shown, to = FACTS().off[+checked], t0 = performance.now(); const f = (t) => { const p = calm ? 1 : clamp((t - t0) / 520), e = 1 - (1 - p) ** 4; shown = from + (to - from) * e; out.textContent = `${shown.toFixed(1)}%`; if (p < 1) tween = requestAnimationFrame(f); }; f(performance.now()); };
-  const show = () => { strip(); why.innerHTML = words(); roll(); if (ready) { bad.classList.toggle('away', checked); good.classList.toggle('away', !checked); } pose(); };
-  const top = (f) => { const c = $('.cards', f.contentDocument), w = f.contentWindow; return c.getBoundingClientRect().top + w.scrollY - w.innerHeight * (phone.matches ? .08 : .2); };
-  /** Puts both pages at the same moment, so the switch changes the page and not the time. */
-  const pose = () => {
-    if (!ready) return; const head = $('.head-line i', lanes);
-    if (scene) { const s = calm ? .5 : (1 - Math.cos(clock / 4600 * Math.PI)) / 2, y = 900 + s * 2300; go(bad, y); go(good, y); head.style.setProperty('--at', y / AXIS[1]); }
-    else { const t = calm ? 260 : clamp(clock, 0, AXIS[0]); for (const c of cards) c.currentTime = t; head.style.setProperty('--at', t / AXIS[0]); }
+  const field = $('#link'), lines = $$('[data-line]'), slots = $$('.slot');
+  /** A link that is safe to paste in any terminal: no spaces or quotes, and quoted when it has signs a shell would read. */
+  const tidy = (raw) => { const s = raw.trim().replace(/[\s"'`$;|<>\\^(){}]/g, ''); return { plain: s, shell: /[&?#*!=%~,[\]]/.test(s) ? `"${s}"` : s }; };
+  const fill = () => {
+    const { plain, shell } = tidy(field.value), word = plain || 'your-link.com';
+    for (const l of lines) l.dataset.copy = l.dataset.line.replace('{}', l.classList.contains('say') ? word : shell || word);
+    for (const s of slots) if (s.textContent !== word) { s.textContent = word; s.classList.toggle('set', !!plain); }
   };
-  const aim = () => { clock = scene ? 0 : -300; if (ready && !scene) { go(bad, top(bad)); go(good, top(good)); } };
-  const loop = (t) => { if (!inView || !ready) return; clock += Math.min(60, t - before) * (scene ? 1 : .5); before = t; if (!scene && clock > 2000) clock = -300; pose(); requestAnimationFrame(loop); };
-  const start = () => { if (inView && ready && !calm) { before = performance.now(); requestAnimationFrame(loop); } else pose(); };
-  const catchCards = async (f) => { const doc = f.contentDocument; go(f, top(f) - 300); await frame(); await frame(); go(f, top(f)); for (let k = 0; k < 90; k++) { await frame(); const live = doc.getAnimations().filter((a) => a.effect?.target?.closest?.('.cards')); if (live.length >= 4) { live.forEach((a) => a.pause()); return live; } } return []; };
-  tabs($('.bench .tabs'), (n) => { scene = n; $('#bench-view').setAttribute('aria-labelledby', n ? 'scene-pin' : 'scene-cards'); aim(); show(); });
-  flip.addEventListener('click', () => { checked = !checked; flip.setAttribute('aria-checked', checked); show(); });
-  new IntersectionObserver(async ([e], me) => { if (!e.isIntersecting) return; me.disconnect(); await Promise.all([load(bad), load(good)]); fit(); const a = await catchCards(bad), b = await catchCards(good); cards = [...a, ...b]; lasts = Math.max(0, ...b.map((c) => c.effect.getTiming().duration)) || lasts; ready = true; bad.classList.add('ready'); good.classList.add('ready'); aim(); show(); start(); }, { rootMargin: '700px 0px' }).observe(bench);
-  new IntersectionObserver(([e]) => { const was = inView; inView = e.isIntersecting; if (inView && !was) start(); }).observe($('.bench .glass'));
-  phone.addEventListener('change', show); show();
+  field.addEventListener('input', fill); fill();
 }
 
-// ---------- 3. the four commands, as they printed ----------
-get('runs').then((runs) => {
-  const list = $('.commands'), screen = $('.screen'), TIME = ['once', '17 s', '11 s', '42 s'];
-  const WHAT = ['Teaches your agent the method', 'Reads the page at desktop and phone size', 'Gives two scores and a line for everything off', 'Films both pages with the scores underneath'];
-  const tint = (l) => safe(l).replace(/^(ok|FAIL|Next)\b/, '<b>$1</b>').replace(/^(\d+ of \d+ .*|Motion .*|Craft .*|Interactions  \d.*)$/, '<b>$&</b>');
-  list.innerHTML = runs.map((r, i) => `<div class="cmd${i ? '' : ' on'}"><button role="tab" id="cmd-${i}" aria-controls="screen" aria-selected="${!i}"><code>${safe(r.command)}</code><small>${WHAT[i]}</small></button><time>${TIME[i]}</time></div>`).join('');
-  const show = (n) => { $$('.cmd', list).forEach((c, i) => c.classList.toggle('on', i === n)); screen.setAttribute('aria-labelledby', `cmd-${n}`); screen.classList.remove('live-screen'); void screen.offsetWidth; screen.classList.add('live-screen'); const lines = runs[n][phone.matches ? 'narrow' : 'output']; screen.innerHTML = `<pre>${lines.map((l, i) => `<span${/^(\s{6}|ok|-)/.test(l) && !phone.matches ? ' class="hang"' : ''} style="--n:${i}">${i ? tint(l) : `<b>${safe(l)}</b>`}</span>`).join('')}</pre><p class="note">Real output, recorded on 29 December 2026 on our practice page.</p>`; screen.scrollTop = 0; };
-  tabs(list, show, ['ArrowDown', 'ArrowUp'])(1);
-});
-
-// ---------- 4. the report ----------
-get('report').then((scan) => {
-  const home = $('.panel'), badge = (b) => b.tone === 'good' ? '<span class="badge"><i class="chip"></i>Proven ≤5%</span>' : '<span class="badge"><i class="chip later"></i>Not scored</span>';
-  home.innerHTML = `<div class="panel-top"><div class="tabs" role="tablist" aria-label="Parts of the report">${['Motion', 'Interactions', 'Design system', 'Shots'].map((t, i) => `<button role="tab" id="rep-${i}" aria-controls="view-${i}" aria-selected="${!i}">${t}</button>`).join('')}<i aria-hidden="true"></i></div><div class="size" role="group" aria-label="Screen size"><button type="button" data-size="desktop">Desktop</button><button type="button" data-size="mobile">Phone</button></div></div>
-    <div class="view on" id="view-0" role="tabpanel" aria-labelledby="rep-0"></div><div class="view" id="view-1" role="tabpanel" aria-labelledby="rep-1"></div><div class="view" id="view-2" role="tabpanel" aria-labelledby="rep-2"></div><div class="view" id="view-3" role="tabpanel" aria-labelledby="rep-3"></div>
-    <p class="panel-foot">Scanned on ${scan.date}. Desktop is 1440 by 900, phone is 390 by 844.</p>`;
-  const views = $$('.view', home), sizes = $$('.size button', home); let kind = phone.matches ? 'mobile' : 'desktop';
-  tabs($('.panel .tabs'), (n) => { views.forEach((v, i) => v.classList.toggle('on', i === n)); $('.size', home).hidden = n > 0; });
-  const motion = () => {
-    const v = scan.views[kind], bars = v.lanes.flatMap((l) => l.bars), tally = (t) => bars.filter((b) => b.tone === t).length; let now, points, play = 0, lo = 0, hi = 1; sizes.forEach((b) => b.setAttribute('aria-pressed', b.dataset.size === kind));
-    views[0].innerHTML = `<div class="key"><span><i class="chip"></i>${tally('good')} proven within 5%</span>${tally('later') ? `<span><i class="chip later"></i>${tally('later')} not scored</span>` : ''}<span>${v.odd} unexplained</span></div><div class="chart">${v.lanes.map((l) => `<div class="way"><span>${l.label}</span><div style="--deep:${l.deep}">${l.bars.map((b) => `<button type="button" class="scene ${b.tone}" data-n="${bars.indexOf(b)}" style="left:${b.from * 100}%;width:${(b.to - b.from) * 100}%;--row:${b.row}" aria-label="${safe(b.name)}"></button>`).join('')}</div></div>`).join('')}<div class="feet"><span>0</span><span>${count(v.end)} px of scroll</span></div></div>
-      <div class="curve"><div class="plot"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"></svg><i class="dot"></i><div class="read"><span></span><b></b><span></span></div></div><div class="facts" aria-live="polite"></div></div>`;
-    const el = views[0], svg = $('svg', el), dot = $('.dot', el), read = $$('.read > *', el), X = (x) => (x - now.domain[0]) / (now.domain[1] - now.domain[0]) * 1000, Y = (y) => 238 - (y - lo) / (hi - lo) * 226, path = (l) => 'M' + l.map(([x, y]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join('L');
-    const value = (x) => { const i = points.findIndex((p) => p[0] >= x); if (i < 0) return points.at(-1)[1]; if (!i) return points[0][1]; const [a, b] = [points[i - 1], points[i]]; return a[1] + (b[1] - a[1]) * ((x - a[0]) / (b[0] - a[0] || 1)); };
-    /** Puts the dot on the curve and reads it out. */
-    const point = (x) => { if (!points) { dot.style.opacity = 0; read[1].textContent = ''; return; } x = clamp(x, ...now.domain); const y = value(x), box = svg.getBoundingClientRect(), out = svg.parentElement.getBoundingClientRect(); dot.style.opacity = 1; dot.style.transform = `translate(${(box.left - out.left + X(x) / 1000 * box.width).toFixed(1)}px,${(box.top - out.top + Y(y) / 250 * box.height).toFixed(1)}px)`; read[1].textContent = `${now.time ? `${count(x)} ms` : `${count(x)} px`}, ${now.fixed ? (y > 1.001 || y < .999 ? 'moving on' : 'holding') : `${Math.round(clamp(y) * 100)}% there`}`; };
-    const run = () => { cancelAnimationFrame(play); if (!points) return point(0); if (calm) return point((now.domain[0] + now.domain[1]) / 2); const t0 = performance.now(), long = now.time ? now.domain[1] : 900, f = (t) => { const p = clamp((t - t0) / long); point(now.domain[0] + (now.domain[1] - now.domain[0]) * p * (now.time ? 1 : .62)); if (p < 1) play = requestAnimationFrame(f); }; play = requestAnimationFrame(f); };
-    const choose = (b) => {
-      if (b === now) return; now = b; points = b.lines[0]; $$('.scene', el).forEach((s) => s.classList.toggle('on', bars[s.dataset.n] === b)); const ys = b.lines.flat().map((p) => p[1]); lo = Math.min(0, ...ys); hi = Math.max(1, ...ys);
-      svg.innerHTML = `<path class="net" d="M0 12H1000M0 125H1000M0 238H1000"/>${points ? `<path class="limit" d="${path(points.map(([x, y]) => [x, y + .05]))}L${path(points.map(([x, y]) => [x, y - .05]).reverse()).slice(1)}Z"/>` : ''}${b.lines.slice(0, 2).map((l, i) => `<path class="line${i ? ' second' : ''}" pathLength="1" d="${path(l)}"/>`).join('')}`;
-      svg.classList.remove('drawn'); void svg.getBoundingClientRect(); svg.classList.add('drawn'); read[0].textContent = b.ends[0]; read[2].textContent = b.ends[1];
-      $('.facts', el).innerHTML = `<h3>${safe(b.name)}</h3><p>${safe(b.title)}${/\.$/.test(b.title) ? '' : '.'}</p>${b.when ? `<p>${safe(b.when)}.</p>` : ''}${b.facts.map((f) => `<p>${safe(f)}</p>`).join('')}<p class="state">${badge(b)}${b.off === null ? '' : `<span>off by ${(b.off * 100).toFixed(1)}%</span>`}</p>`; run();
-    };
-    for (const type of ['pointerover', 'focusin', 'click']) $('.chart', el).addEventListener(type, (e) => { const s = e.target.closest?.('.scene'); if (s) choose(bars[s.dataset.n]); });
-    svg.addEventListener('pointermove', (e) => { cancelAnimationFrame(play); const r = svg.getBoundingClientRect(); point(now.domain[0] + clamp((e.clientX - r.left) / r.width) * (now.domain[1] - now.domain[0])); });
-    choose(bars.find((b) => b.name.startsWith('The house sinks')) ?? bars[0]);
-  };
-  $('.size', home).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.size !== kind) { kind = b.dataset.size; motion(); } }); motion();
-
-  // what answers a hand: the samples run on the css the scan wrote down
-  const ms = (t) => t ? `${t.duration} ms, curve ${t.easing.replace(/^cubic-bezier\(|\)$/g, '')}` : 'at once', tidy = (list) => list.map((d) => d[0].toUpperCase() + d.slice(1)).join('. ').replace(/(\d)px/g, '$1 px') + '.', look = (h) => `color:${h.look.color};background-color:${h.look.background};`;
-  document.head.insertAdjacentHTML('beforeend', `<style>${scan.hovers.map((h) => h.css).join('\n')}</style>`);
-  views[1].innerHTML = `<div class="rows-list">${scan.hovers.map((h) => `<div><h3>${safe(h.name)}</h3><p>${safe(tidy(h.does.filter((d) => !/drawn layer/.test(d)).concat(h.press.map((p) => `pressed, it ${p}`))))}<small>${safe(ms(h.time))}</small></p><div class="try"><button type="button" data-touch="${h.id}" style="${look(h).replace(/background-color:rgba\(0, 0, 0, 0\);/, '')}--c:0">${h.id === 'H2' ? 'Pick a height' : h.id === 'H1' ? 'Footing' : 'Will it reach?'}</button></div></div>`).join('')}${scan.states.filter((s) => s.id !== 'S3' && s.id !== 'S4').map((s) => `<div><h3>${safe({ S1: 'Three tabs', S2: 'Four folds', S5: 'The phone menu' }[s.id])}</h3><p>${safe(tidy(s.does.map((d) => d.replace(/^\d \w+\. /, ''))))}<small>${safe(ms(s.time))}</small></p><p>${s.screen === 'phone' ? 'Phone only' : 'Desktop and phone'}</p></div>`).join('')}</div>`;
-  for (const h of scan.hovers) { const b = $(`[data-touch=${h.id}]`, views[1]), css = b.getAttribute('style').replace(/background-color:[^;]+;/, ''); if (h.id === 'H2') { document.head.insertAdjacentHTML('beforeend', `<style>.try [data-touch=H2]{background-color:${h.look.background}}.try [data-touch=H2]:hover{background-color:${h.changes?.[0]?.to ?? '#e23d28'}}</style>`); b.setAttribute('style', css); } if (h.id === 'H3') { b.style.color = ''; document.head.insertAdjacentHTML('beforeend', `<style>.try [data-touch=H3]{color:${h.look.color}}.try [data-touch=H3]:hover{color:#b42a18}</style>`); } if (h.look.on) b.parentElement.style.background = h.look.on; }
-
-  // colors and type, each with the reason the scan gave
-  const inks = Object.entries(scan.colors), dark = (c) => { const n = c.match(/[\d.]+/g), [r, g, b] = c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : n.map(Number); return (r * 299 + g * 587 + b * 114) / 1000 < 130; };
-  views[2].innerHTML = `<div class="inks">${inks.map(([name, c], i) => `<button type="button" class="ink" data-i="${i}" style="background:${c.value.startsWith('rgba') ? '#3f4a57' : c.value};color:${dark(c.value) ? '#fff' : '#0d1b2a'}">${c.value.startsWith('rgba') ? '#0d1b2a at 72%' : c.value}</button>`).join('')}</div><p class="ink-why" aria-live="polite"></p><div class="faces">${scan.type.map((t) => `<div><code>${t.role}</code><span style="font-family:'${t.fontFamily}';font-weight:${t.fontWeight};--fs:${Math.max(16, Math.min(64, t.fontSize.desktop * .56))}px;line-height:1.1;letter-spacing:${t.letterSpacing}">${/display|heading/.test(t.role) ? 'Nobody owns a tall enough ladder' : 'It leans on the wall and waits for you.'}</span><code>${Math.round(t.fontSize.desktop)} px, phone ${Math.round(t.fontSize.mobile)}, ${t.fontWeight}</code></div>`).join('')}</div>`;
-  const reason = (i) => { const [name, c] = inks[i]; $('.ink-why', views[2]).innerHTML = `<code>${name}</code>${safe(c.why[0].toUpperCase() + c.why.slice(1))}`; }; reason(0);
-  for (const type of ['pointerover', 'focusin', 'click']) $('.inks', views[2]).addEventListener(type, (e) => { const b = e.target.closest('.ink'); if (b) reason(b.dataset.i); });
-
-  // three of the ten slots of the shot list
-  const PICS = { '02': ['shot-2', 'A window'], '03': ['shot-1', 'A string of lights'], '09': ['shot-3', 'A ladder’s feet'] };
-  views[3].innerHTML = `<div class="shot-list">${scan.shots.filter((s) => PICS[s.n]).map((s) => `<article><div class="pic" style="background-image:url(pictures/${PICS[s.n][0]}.jpg)"></div><h3>${PICS[s.n][1]}</h3><p>${safe(s.size)}</p><p>${safe(s.framing)}</p><p>${safe(s.focal)}</p><div class="blank">Your picture, in one sentence<i></i></div></article>`).join('')}</div>`;
-}).catch(() => { $('.panel').innerHTML = '<p class="wait">The report could not be loaded. Open the page through a web server, for example with npm run site.</p>'; });
-
-// ---------- 1 and 5. films: they load late, play in view, and can be stopped ----------
-const tall = matchMedia('(max-width: 760px)');
-for (const film of $$('.film')) {
-  const v = $('video', film), b = $('.play', film), wide = [v.dataset.src, v.poster, v.width, v.height]; let held = calm;
-  // On a phone the pair stands on top of each other, so it is another film.
-  const cut = () => { const t = tall.matches && v.dataset.tall, src = t ? `${t}.mp4` : wide[0]; v.dataset.src = src; v.poster = t ? `${t}.jpg` : wide[1]; if (v.dataset.tall) { v.width = t ? 780 : wide[2]; v.height = t ? Number(v.dataset.high) : wide[3]; } if (v.src && !v.src.endsWith(src)) { v.src = src; if (!held) v.play().catch(() => {}); } }; cut(); tall.addEventListener('change', cut); const label = () => { b.textContent = held ? 'Play' : 'Pause'; b.classList.toggle('held', held); }; label();
-  new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); v.src = v.dataset.src; if (!held) v.play().catch(() => {}); } }, { rootMargin: '500px 0px' }).observe(film);
-  new IntersectionObserver(([e]) => { if (!v.src) return; if (e.isIntersecting && !held) v.play().catch(() => { held = true; label(); }); else v.pause(); }, { threshold: .2 }).observe(film);
-  b.addEventListener('click', () => { held = !held; label(); if (held) v.pause(); else v.play(); });
+// ---------- the word: blank blocks get their cuts, and the scroll closes them again ----------
+{
+  const cast = $('.cast'), hero = $('.hero'), bar = $('.bar'); $$('b', cast).forEach((b, i) => b.style.setProperty('--n', i)); let was = -1;
+  drawn.push((y, vh) => { bar.classList.toggle('on', y > hero.offsetHeight * .82); if (calm) return; const shut = clamp((y / vh - .06) / .62); if (shut !== was) { was = shut; cast.style.setProperty('--shut', shut.toFixed(4)); } });
 }
 
-// ---------- the line under each pair: how much both halves move, and where the film is now ----------
-get('movement').then((all) => {
-  for (const strip of $$('.strip')) {
-    const film = $('video', strip.parentElement), bar = $('input', strip), out = $('output', strip), needle = $('.needle', strip), set = all[strip.dataset.film]; let original, ours, busy = false, drag = false, resume = false, seek = -1;
-    const path = (v) => v.map((y, i) => `${i ? 'L' : 'M'}${(i / (v.length - 1) * 1000).toFixed(1)} ${(93 - y * 64).toFixed(1)}`).join(''), at = (v, p) => { const k = p * (v.length - 1), i = Math.min(v.length - 2, Math.floor(k)); return v[i] + (v[i + 1] - v[i]) * (k - i); };
-    // The phone film of a pair is another film, so it has its own two lines.
-    const lines = () => { ({ original, ours } = (tall.matches && set.phone) || set); $('.theirs', strip).setAttribute('d', path(original)); $('.line', strip).setAttribute('d', path(ours)); }; lines(); tall.addEventListener('change', lines);
-    const tell = (p) => { out.textContent = `${(p * (film.duration || 0)).toFixed(1)} s`; needle.style.setProperty('--at', p.toFixed(4)); needle.style.setProperty('--off', `${((43 - at(ours, p) * 64) / 100 * strip.querySelector('.trace').offsetHeight).toFixed(1)}px`); if (!drag) bar.value = Math.round(p * 1000); };
-    const step = () => { if (film.duration && !drag) tell(film.currentTime / film.duration); if (film.paused) { busy = false; return; } requestAnimationFrame(step); };
-    const wake = () => { if (!busy) { busy = true; requestAnimationFrame(step); } };
-    // A new place is asked for only when the film has reached the last one, so dragging stays smooth.
-    const next = () => { if (seek < 0 || film.seeking || !film.duration) return; film.currentTime = seek * film.duration * .999; seek = -1; };
-    const load = () => { if (!film.src) film.src = film.dataset.src; if (film.preload !== 'auto') film.preload = 'auto'; };
-    film.addEventListener('playing', wake); film.addEventListener('seeked', () => { next(); if (!drag) wake(); }); film.addEventListener('loadedmetadata', () => { next(); wake(); });
-    bar.addEventListener('input', () => { load(); if (!drag) { drag = true; resume = !film.paused; film.pause(); } seek = bar.value / 1000; tell(seek); next(); });
-    bar.addEventListener('change', () => { drag = false; if (resume) film.play().catch(() => {}); });
-    tell(0);
+// ---------- things that arrive with the scroll, and leave the same way when you go back ----------
+{
+  const out = (p) => 1 - (1 - p) ** 3, items = []; let busy = false, then = 0;
+  /** a and b say where the top of the thing stands in the window when it starts and when it is done. 1 is the lower edge. */
+  const add = (el, a, b, set, foot = false) => items.push({ el, a, b, set, foot, now: calm ? 1 : 0, aim: 0, last: -1 });
+  const chop = (el, wrap) => { const words = el.textContent.split(/ +/).filter(Boolean); el.textContent = ''; return words.map((w, i) => { if (i) el.append(' '); const s = document.createElement('span'); s.textContent = w; if (wrap) { const box = document.createElement('span'); box.className = 'word-box'; box.append(s); el.append(box); } else el.append(s); return s; }); };
+  const share = (list, soft) => (p) => list.forEach((s, i) => { const q = clamp((p * (list.length - 1 + soft) - i) / soft).toFixed(3); if (s.was !== q) { s.was = q; s.style.setProperty('--p', q); } });
+  for (const el of $$('[data-in]')) {
+    const kind = el.dataset.in, set = (p) => el.style.setProperty('--p', out(p).toFixed(4));
+    if (kind === 'words') { if (!calm) { const list = chop(el, true), spread = share(list, 2.2); add(el, .97, .66, (p) => spread(out(p))); } }
+    else if (kind === 'open') add(el, 1, .36, set); else if (kind === 'line') add(el, .98, .6, set); else add(el, .98, .74, set);
   }
+  if (!calm) for (const el of $$('[data-read]')) add(el, .84, .56, share(chop(el), 5), true);
+  for (const li of $$('.steps li')) add(li, .64, .64, (p) => { li.style.setProperty('--done', p.toFixed(4)); li.classList.toggle('on', p > .004); }, true);
+
+  /** Where a thing stands on the page when nothing sticks and nothing has moved yet. */
+  const place = (it) => {
+    const r = it.el.getBoundingClientRect(), stuck = it.el.closest('.stay, .start-words'); let top = r.top + scrollY - (it.el.dataset.in === 'rise' ? (1 - out(Math.max(0, it.now))) * 34 : 0);
+    if (stuck && getComputedStyle(stuck).position === 'sticky') { const home = stuck.parentElement; top += home.getBoundingClientRect().top + parseFloat(getComputedStyle(home).paddingTop) - stuck.getBoundingClientRect().top; }
+    return [top, it.el.offsetHeight];
+  };
+  const measure = () => { const vh = innerHeight, end = root.scrollHeight - vh; for (const it of items) { const [top, h] = place(it); it.s1 = Math.min(end - 2, top + (it.foot ? h : 0) - it.b * vh); it.s0 = Math.min(it.s1 - 40, top - it.a * vh); } };
+  const step = (t) => {
+    const dt = Math.min(50, t - then || 16), k = calm ? 1 : 1 - Math.exp(-dt / 95); then = t; let more = false;
+    for (const it of items) { if (it.now !== it.aim) { it.now += (it.aim - it.now) * k; if (Math.abs(it.aim - it.now) < .0008) it.now = it.aim; else more = true; } if (it.now !== it.last) { it.last = it.now; it.set(it.now); } }
+    if (more) requestAnimationFrame(step); else busy = false;
+  };
+  const aim = (y) => { let any = false; for (const it of items) { it.aim = calm && it.el.dataset.in ? 1 : clamp((y - it.s0) / (it.s1 - it.s0)); any ||= it.aim !== it.now || it.last < 0; } if (any && !busy) { busy = true; then = performance.now(); requestAnimationFrame(step); } };
+  measure(); new ResizeObserver(() => { measure(); aim(scrollY); }).observe(document.body); document.fonts.ready.then(() => { measure(); aim(scrollY); }); addEventListener('resize', measure); drawn.push(aim);
+}
+
+// ---------- a hand on the page: light in the hairlines, weight in the one main button ----------
+if (matchMedia('(hover: hover)').matches) {
+  const lit = $$('.lit'); let e = null;
+  const shine = () => { const { clientX: x, clientY: y } = e; e = null; for (const el of lit) { const r = el.getBoundingClientRect(), close = r.width && x > r.left - 260 && x < r.right + 260 && y > r.top - 260 && y < r.bottom + 260; if (close || el.lit) { el.lit = close; el.style.setProperty('--x', close ? `${(x - r.left).toFixed(0)}px` : '-400px'); el.style.setProperty('--y', close ? `${(y - r.top).toFixed(0)}px` : '-400px'); } } };
+  addEventListener('pointermove', (now) => { if (!e) requestAnimationFrame(shine); e = now; }, { passive: true });
+  if (!calm) for (const area of $$('.pull')) {
+    const face = area.firstElementChild, at = [0, 0], speed = [0, 0], to = [0, 0]; let last = 0, busy = false;
+    const step = (t) => { const dt = Math.min(.032, (t - last) / 1000); last = t; for (const k of [0, 1]) { speed[k] += ((to[k] - at[k]) * 260 - speed[k] * 32) * dt; at[k] += speed[k] * dt; } face.style.translate = `${at[0].toFixed(2)}px ${at[1].toFixed(2)}px`; busy = Math.abs(to[0] - at[0]) + Math.abs(to[1] - at[1]) + Math.abs(speed[0]) + Math.abs(speed[1]) > .05; if (busy) requestAnimationFrame(step); };
+    const aim = (x, y) => { [to[0], to[1]] = [x, y]; if (!busy) { busy = true; last = performance.now(); requestAnimationFrame(step); } }, soft = (v) => clamp(v * .18, -6, 6);
+    area.addEventListener('pointermove', (m) => { const r = area.getBoundingClientRect(); aim(soft(m.clientX - r.left - r.width / 2), soft(m.clientY - r.top - r.height / 2)); }); area.addEventListener('pointerleave', () => aim(0, 0));
+  }
+}
+
+// ---------- 1. the stage: scroll, handle and film are one and the same position ----------
+fetch('data/proof.json').then((r) => r.json()).then((data) => {
+  const zone = $('.proof'), rail = $('.rail'), grip = $('.grip'), v = $('.scrub video'), R = .06, V = 1 / (1 - R); let d, last, aim = 0, now = 0, busy = false, then = 0;
+  /** Film seconds for a share of the original's scroll. It is the ease the film was made with, turned around. */
+  const second = (s) => d.start + d.film * (s < V * R / 2 ? Math.sqrt(2 * R * s / V) : s / V + R / 2);
+  const setup = () => {
+    d = data[narrow.matches ? 'mobile' : 'desktop']; const f = `${v.dataset.src}${narrow.matches ? '-tall' : ''}`; last = V * ((d.cut - d.start) / d.film - R / 2) * d.page;
+    v.poster = `${f}.jpg`; [v.width, v.height] = narrow.matches ? [780, 820] : [1836, 558]; if (v.src) { v.src = `${f}.mp4`; v.preload = 'auto'; }
+    near(zone, () => { v.src = `${f}.mp4`; v.preload = 'auto'; v.load(); });
+  };
+  const span = () => zone.offsetHeight - innerHeight, top = () => zone.getBoundingClientRect().top + scrollY;
+  const seek = () => { if (v.readyState < 1 || v.seeking) return; const t = Math.min(second(now * last / d.page), v.duration - .05); if (Math.abs(v.currentTime - t) > .012) v.currentTime = t; };
+  const paint = () => { grip.style.setProperty('--y', `${(now * (rail.offsetHeight - grip.offsetHeight)).toFixed(1)}px`); rail.setAttribute('aria-valuenow', Math.round(now * 100)); seek(); };
+  const step = (t) => { const dt = Math.min(50, t - then || 16); then = t; now = calm ? aim : now + (aim - now) * (1 - Math.exp(-dt / 70)); if (Math.abs(aim - now) < .0004) now = aim; paint(); if (now !== aim || v.seeking) requestAnimationFrame(step); else busy = false; };
+  const wake = () => { if (!busy) { busy = true; then = performance.now(); requestAnimationFrame(step); } };
+  v.addEventListener('seeked', wake); v.addEventListener('loadeddata', wake);
+  drawn.push(() => { const p = clamp((scrollY - top()) / span()); if (p !== aim) { aim = p; wake(); } });
+  /** The handle does not move the film. It moves the page, and the page moves everything. */
+  const drag = (e) => { const r = rail.getBoundingClientRect(), g = grip.offsetHeight; scrollTo({ top: top() + clamp((e.clientY - r.top - g / 2) / (r.height - g)) * span(), behavior: 'instant' }); };
+  rail.addEventListener('pointerdown', (e) => { rail.setPointerCapture(e.pointerId); drag(e); }); rail.addEventListener('pointermove', (e) => { if (rail.hasPointerCapture(e.pointerId)) drag(e); });
+  rail.addEventListener('keydown', (e) => { const by = { ArrowDown: .02, ArrowRight: .02, ArrowUp: -.02, ArrowLeft: -.02, PageDown: .12, PageUp: -.12, Home: -1, End: 1 }[e.key]; if (by) { e.preventDefault(); scrollTo({ top: top() + clamp(aim + by) * span(), behavior: 'instant' }); } });
+  setup(); narrow.addEventListener('change', () => { setup(); paint(); }); paint(); draw();
 });
 
-// ---------- 6. the transplant ----------
-{
-  const SHOTS = { mask: ['mask', 'Solder mask covers a circuit board and leaves holes for the parts. Here the tool comes up through one.'], dial: ['dial', 'One click of the dial is one microsecond of the night.'], vias: ['vias', 'Small plated holes carry signals through a board.'], bench: ['bench-photo', 'It looks like a photo. We rendered it, because the tool does not exist.'], board: ['board', 'The tool settles between the traces, and the board starts to record.'] };
-  const rows = $$('.matrix tbody tr'), lens = $('.lens'), stack = $('.stack'), note = $('figcaption', lens); stack.innerHTML = Object.values(SHOTS).map(([f]) => `<img src="pictures/${f}.jpg" width="1000" height="800" alt="" loading="lazy">`).join(''); const pics = $$('img', stack); let now = -1;
-  const show = (i) => { if (i === now) return; pics.forEach((p, k) => { p.classList.toggle('was', k === now); p.classList.toggle('on', k === i); }); rows.forEach((r, k) => { r.classList.toggle('on', k === i); $('button', r).setAttribute('aria-pressed', k === i); }); note.textContent = SHOTS[rows[i].dataset.shot][1]; if (now >= 0) lens.classList.add('live-lens'); now = i; };
-  rows.forEach((r, i) => { r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); }); r.addEventListener('focusin', () => show(i)); r.addEventListener('click', () => show(i)); }); show(0);
+// ---------- 2. the gallery: every film loads late, plays in view, and can be stopped ----------
+const wall = $('.wall'), pairs = $$('.pair', wall), N = pairs.length;
+for (const film of $$('.film', wall)) {
+  const v = $('video', film), b = $('.play', film), wide = [v.dataset.src, v.poster, v.width, v.height]; let held = calm, seen = false, resting = false;
+  const label = () => { b.textContent = held ? 'Play' : 'Pause'; };
+  const run = () => { if (!v.src) return; if (seen && !held && !resting) v.play().catch((e) => { if (e.name === 'NotAllowedError') { held = true; label(); } }); else v.pause(); };
+  // On a phone the pair is another film: the phone version, or the original on top of ours.
+  const cut = () => { const t = narrow.matches && v.dataset.tall, src = t ? `${t}.mp4` : wide[0]; v.dataset.src = src; v.poster = t ? `${t}.jpg` : wide[1]; if (v.dataset.tall) { v.width = t ? 780 : wide[2]; v.height = t ? Number(v.dataset.high) : wide[3]; } if (v.src && !v.src.endsWith(src)) { v.src = src; run(); } };
+  cut(); narrow.addEventListener('change', cut); label();
+  film.fetch = () => { if (!v.src) { v.src = v.dataset.src; run(); } }; near(film, film.fetch, '500px 0px'); inside(film, (on) => { seen = on; run(); }, .05);
+  b.addEventListener('click', () => { held = !held; label(); run(); });
+  film.hold = (on) => { held = on; label(); run(); }; film.rest = (on) => { resting = on; run(); };
 }
 
-// ---------- 7. the numbers: 57 marks, 37 filled, tied to the scroll both ways ----------
-{
-  const svg = $('.ticks'), W = 19; svg.setAttribute('viewBox', `0 0 ${W * 20 - 8} 86`); svg.innerHTML = Array.from({ length: 57 }, (_, i) => `<rect x="${(i % W) * 20 + .5}" y="${Math.floor(i / W) * 30 + .5}" width="11" height="24"/>`).join(''); const all = $$('rect', svg); let was = -1;
-  const fill = (n) => { if (n !== was) { all.forEach((r, i) => r.classList.toggle('full', i < n)); was = n; } };
-  if (calm) fill(37); else drawn.push((y, vh) => { const r = svg.getBoundingClientRect(); if (r.top < vh * 1.3 && r.bottom > -vh) fill(Math.round(37 * clamp((vh * .96 - r.top) / (vh * .42)))); });
+// The row of pairs. It is a ring: what leaves at the top comes back at the bottom, so it never ends and never jumps.
+const ring = (() => {
+  const titles = $$('.title'), foot = $('.wall-foot'), said = $('.count', foot), hold = $('.hold', foot), films = pairs.map((p) => $('.film', p)), pictures = films.map((f) => $('video', f)), STAY = 7000;
+  let at = 0, speed = 0, to = 0, dwell = 0, held = calm, seen = false, over = -1, away = false, busy = false, then = 0, step = 0, on = -1, told = null, enter = calm ? 1 : 0;
+  const mark = () => { const i = over >= 0 ? over : mod(Math.round(to), N), here = enter > .42; if (i === on && here === told) return; on = i; told = here; titles.forEach((t, k) => t.classList.toggle('on', here && k === i)); pairs.forEach((p, k) => p.classList.toggle('on', k === i)); said.textContent = `${i + 1} of ${N}`; };
+  const place = () => {
+    if (narrow.matches) return;
+    pairs.forEach((p, i) => {
+      let pos = mod(i - at, N); if (pos > N - 1) pos -= N; const shown = pos > -.999 && pos < 1.999, late = (1 - clamp(enter * 1.5 - Math.max(0, pos) * .5)) ** 3, gone = clamp(-pos);
+      p.style.transform = `translateY(${((pos + late * .55) * step).toFixed(2)}px) scale(${(1 - gone * .035).toFixed(4)})`; p.style.opacity = ((1 - gone * .75) * (1 - late)).toFixed(3); p.style.visibility = shown ? 'visible' : 'hidden'; if (p.inert === shown) p.inert = !shown;
+      pictures[i].style.transform = `translateY(${clamp((.5 - pos) * 2, -3, 3).toFixed(3)}%)`; if (seen && pos < 2.6) films[i].fetch();
+    });
+  };
+  const loop = (t) => {
+    const dt = Math.min(48, t - then || 16) / 1000; then = t; let moving = false;
+    // Critically damped: it starts softly, lands softly, and never swings over.
+    if (at !== to) { if (calm) at = to; else { const w = 5.2; for (let n = 0; n < 4; n++) { speed += (w * w * (to - at) - 2 * w * speed) * dt / 4; at += speed * dt / 4; } if (Math.abs(to - at) < .0006 && Math.abs(speed) < .002) { at = to; speed = 0; } moving = at !== to; } place(); }
+    const waits = held || away || over >= 0 || !seen || document.hidden || foot.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+    if (!waits && !moving) { dwell += dt * 1000 / STAY; if (dwell >= 1) { to += 1; dwell = 0; mark(); } films[on].style.setProperty('--dwell', dwell.toFixed(4)); }
+    if (seen && !narrow.matches && (moving || !held)) requestAnimationFrame(loop); else busy = false;
+  };
+  const wake = () => { if (!busy && !narrow.matches) { busy = true; then = performance.now(); requestAnimationFrame(loop); } };
+  const turn = (by) => { to = Math.round(to) + by; dwell = 0; over = -1; mark(); films[on].style.setProperty('--dwell', 0); if (!seen) at = to; place(); wake(); };
+  const size = () => { if (narrow.matches) { for (const p of pairs) { p.style.cssText = ''; p.inert = false; } for (const v of pictures) v.style.transform = ''; return; } step = wall.offsetHeight - pairs[0].offsetHeight; place(); wake(); };
+  pairs.forEach((p, i) => { p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && Math.abs(to - at) < .2) { over = i; mark(); } }); p.addEventListener('pointerleave', () => { if (over >= 0) { over = -1; dwell = 0; mark(); } }); p.addEventListener('focusin', () => { if ($('.look', p).matches(':focus-visible')) { over = i; mark(); } }); p.addEventListener('focusout', () => { over = -1; mark(); }); });
+  foot.addEventListener('click', (e) => { const b = e.target.closest('.step'); if (b) turn(Number(b.dataset.by)); });
+  const label = () => { hold.textContent = held ? 'Play' : 'Pause'; }; label();
+  hold.addEventListener('click', () => { held = !held; label(); films.forEach((f) => f.hold(held)); wake(); });
+  inside(wall, (yes) => { seen = yes; if (yes) { place(); wake(); } }); new ResizeObserver(size).observe(wall); narrow.addEventListener('change', size);
+  if (!calm) drawn.push((y, vh) => { const r = wall.getBoundingClientRect(), p = clamp((vh * 1.02 - r.top) / (vh * .62)); if (p !== enter) { enter = p; mark(); place(); } });
+  mark(); size();
+  return {
+    rest(yes) { away = yes; films.forEach((f) => f.rest(yes)); wake(); },
+    /** Puts a pair in the window at once, for coming back from the large view. */
+    show(i) { if (narrow.matches) return; const pos = mod(i - to, N); if (pos > 1) { to += pos; at = to; speed = 0; dwell = 0; } over = -1; mark(); place(); },
+  };
+})();
+
+// The label that follows the hand over a film.
+if (matchMedia('(hover: hover)').matches) for (const film of $$('.film', wall)) {
+  const tag = $('.look span', film); let x = 0, y = 0, tx = 0, ty = 0, busy = false;
+  const step = () => { x += (tx - x) * .2; y += (ty - y) * .2; tag.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 50%)`; busy = Math.abs(tx - x) + Math.abs(ty - y) > .3; if (busy) requestAnimationFrame(step); };
+  const aim = (e, now) => { const r = film.getBoundingClientRect(); tx = clamp(e.clientX - r.left, 64, r.width - 64); ty = clamp(e.clientY - r.top, 26, r.height - 26); if (now || calm) { x = tx; y = ty; } if (!busy) { busy = true; requestAnimationFrame(step); } };
+  film.addEventListener('pointerenter', (e) => aim(e, true)); film.addEventListener('pointermove', (e) => aim(e, false));
 }
 
-// ---------- 8. folds ----------
-$$('.folds .fold').forEach((f) => { const b = $('button', f), body = $('.body', f); body.inert = true; b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); body.inert = !open; }); });
-
-// ---------- 9. the last call names the address you are on ----------
-if (/^http/.test(location.protocol)) { const line = `npx webmold scan ${location.host}${location.pathname.replace(/[^/]*$/, '')}practice-page`; $('#try-line').textContent = line; $('#try-copy').dataset.copy = line; }
+// ---------- one pair, large. Its address is #compare/name ----------
+{
+  const box = $('.compare'), table = $('.table', box), screen = $('.screen', box), v = $('video', screen), [first, second] = $$('canvas', screen), wipe = $('.wipe', box), run = $('.run', box), bar = $('.time input', box), track = $('.time label', box), hint = $('.time > p', box), touch = matchMedia('(hover: none)').matches;
+  const names = pairs.map((p) => p.dataset.film); let now = 0, mode = 'side', kind = 'wide', held = calm, aim = -1, cut = .5, halves = null, pushed = false, busy = false, sweep = 0;
+  const HALF = [[0, 0, .5, 1], [.5, 0, .5, 1]], PHONES = [[8 / 780, 8 / 820, 376 / 780, 804 / 820], [400 / 780, 8 / 820, 376 / 780, 804 / 820]];
+  const setCut = (p) => { cut = clamp(p); table.style.setProperty('--cut-at', cut.toFixed(4)); wipe.setAttribute('aria-valuenow', Math.round(cut * 100)); };
+  const blit = () => { if (mode !== 'over' || !halves || v.readyState < 2) return; const W = v.videoWidth, H = v.videoHeight; [first, second].forEach((c, k) => { const [x, y, w, h] = halves[k], cw = Math.round(w * W), ch = Math.round(h * H); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } c.getContext('2d').drawImage(v, x * W, y * H, w * W, h * H, 0, 0, cw, ch); }); };
+  const tell = () => { const p = v.duration ? (aim >= 0 ? aim : v.currentTime) / v.duration : 0; track.style.setProperty('--at', p.toFixed(4)); if (document.activeElement !== bar) bar.value = Math.round(p * 1000); };
+  /** A new place is asked for only when the film has reached the last one, so scrubbing stays smooth. */
+  const loop = () => { if (aim >= 0 && v.duration && !v.seeking) { const gap = aim - v.currentTime; if (Math.abs(gap) < .02) aim = -1; else v.currentTime = Math.abs(gap) < .06 || calm ? aim : v.currentTime + gap * .34; } blit(); tell(); if (box.open && (!v.paused || aim >= 0 || v.seeking)) requestAnimationFrame(loop); else busy = false; };
+  const wake = () => { if (!busy) { busy = true; requestAnimationFrame(loop); } };
+  const label = () => { run.textContent = held ? 'Play' : 'Pause'; };
+  const hold = (on) => { held = on; label(); if (on) v.pause(); else { aim = -1; v.play().catch(() => {}); } wake(); };
+  const scrub = (sec) => { if (!v.duration) return; if (!held) hold(true); aim = clamp((aim >= 0 ? aim : v.currentTime) + sec, 0, v.duration - .05); wake(); };
+  const slide = (group) => { const b = $('[aria-pressed=true]', group), i = $('i', group); if (b && b.offsetWidth) i.style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth / 100})`; };
+  const still = (w) => { if (w.readyState < 2) return ''; const c = Object.assign(document.createElement('canvas'), { width: w.videoWidth, height: w.videoHeight }); c.getContext('2d').drawImage(w, 0, 0); return c.toDataURL('image/jpeg', .8); };
+  const layout = () => {
+    const p = pairs[now], w = $('video', p), d = $('.duo', p), phones = d.classList.contains('phones'), high = narrow.matches || (kind === 'phone' && phones), W = high ? 780 : 1600, H = high ? Number(w.dataset.high) : Math.round(1600 / w.dataset.ratio), c = parseFloat(d.style.getPropertyValue('--cut')), g = parseFloat(d.style.getPropertyValue('--gap')), stacked = high && !phones;
+    halves = !high ? HALF : phones ? PHONES : [[0, 0, 1, c], [0, c + g, 1, 1 - c - g]]; const over = mode === 'over', ratio = over ? halves[0][2] * W / (halves[0][3] * H) : W / H;
+    box.classList.toggle('over', over); box.classList.toggle('beside', ratio < 2.3); table.classList.toggle('stacked', stacked && !over); table.style.cssText = `--cut:${c || 0};--gap:${g || 0};--cut-at:${cut}`; box.style.setProperty('--ratio', ratio.toFixed(4));
+    $$('[data-mode]', box).forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode)); $$('[data-kind]', box).forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === (high ? 'phone' : 'wide'))); $('.size', box).hidden = !phones; $$('.modes', box).forEach(slide);
+    hint.textContent = over ? 'Drag the line' : touch ? 'Drag the picture' : 'Scroll or drag the picture'; blit(); return high;
+  };
+  const show = (i, from = 0, picture = '') => {
+    now = mod(i, N); const p = pairs[now], w = $('video', p), high = layout(), src = high ? `${w.dataset.tall}.mp4` : w.dataset.full;
+    $('h2', box).textContent = p.dataset.name; $$('.tag', table).forEach((t, k) => { t.innerHTML = $$('.tag', p)[k].innerHTML; }); const facts = $('.facts', p).cloneNode(true); facts.hidden = false; $('.about', box).replaceChildren(facts);
+    v.setAttribute('aria-label', w.getAttribute('aria-label')); v.poster = picture || (high ? `${w.dataset.tall}.jpg` : w.dataset.full.replace('.mp4', '.jpg')); aim = -1; for (const c of [first, second]) c.width = c.width;
+    v.src = src; if (from) v.addEventListener('loadedmetadata', () => { v.currentTime = Math.min(from, v.duration - .1); }, { once: true }); label(); if (!held) v.play().catch(() => {}); box.scrollTop = 0; tell(); wake();
+  };
+  const swing = () => { cancelAnimationFrame(sweep); if (calm) return setCut(.5); const t0 = performance.now(), f = (t) => { const p = clamp((t - t0) / 1100), e = p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; setCut(1 - e * .5); if (p < 1) sweep = requestAnimationFrame(f); }; f(t0); };
+  /** Lets the small film grow into the large one, and back, where the browser can. */
+  const morph = (a, z, change) => { if (!document.startViewTransition || calm || narrow.matches || !a) return change(); a.style.viewTransitionName = 'pair'; const t = document.startViewTransition(() => { a.style.viewTransitionName = ''; change(); const to = z(); if (to) to.style.viewTransitionName = 'pair'; }); for (const p of [t.ready, t.updateCallbackDone]) p.catch(() => {}); t.finished.catch(() => {}).then(() => { const to = z(); if (to) to.style.viewTransitionName = ''; }); };
+  const open = (i, from) => { mode = 'side'; kind = 'wide'; held = calm; setCut(.5); const w = $('video', pairs[i]), film = from ? $('.film', pairs[i]) : null; morph(film, () => screen, () => { box.showModal(); box.focus({ preventScroll: true }); show(i, w.currentTime, from ? still(w) : ''); ring.rest(true); }); };
+  const shut = () => { if (!box.open) return; ring.show(now); if (narrow.matches) pairs[now].scrollIntoView({ block: 'center', behavior: 'instant' }); morph(screen, () => $('.film', pairs[now]), () => box.close()); };
+  // The address is the truth: a click changes it, and the back button and a shared link work the same way.
+  const route = () => { const i = names.indexOf(location.hash.match(/^#compare\/(\w+)$/)?.[1]); if (i < 0) shut(); else if (!box.open) open(i, false); else if (i !== now) show(i); };
+  const leave = () => { if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); shut(); } };
+  const go = (by) => { const i = mod(now + by, N); history.replaceState(null, '', `#compare/${names[i]}`); show(i); };
+  history.scrollRestoration = 'auto'; addEventListener('popstate', route);
+  pairs.forEach((p, i) => $('.look', p).addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); history.pushState(null, '', `#compare/${names[i]}`); pushed = true; open(i, true); }));
+  box.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.load(); busy = false; ring.rest(false); $('.look', pairs[now]).focus({ preventScroll: true }); });
+  box.addEventListener('cancel', (e) => { e.preventDefault(); leave(); }); $('.compare-close', box).addEventListener('click', leave);
+  box.addEventListener('click', (e) => { const s = e.target.closest('.step'), m = e.target.closest('[data-mode]'), k = e.target.closest('[data-kind]'); if (s) go(Number(s.dataset.by)); if (m && m.dataset.mode !== mode) { mode = m.dataset.mode; layout(); if (mode === 'over') swing(); wake(); } if (k && k.dataset.kind !== kind) { kind = k.dataset.kind; show(now, 0); } });
+  run.addEventListener('click', () => hold(!held));
+  v.addEventListener('playing', wake); v.addEventListener('seeked', wake); v.addEventListener('loadeddata', wake);
+  bar.addEventListener('input', () => { if (!held) hold(true); aim = bar.value / 1000 * (v.duration || 0); wake(); });
+  screen.addEventListener('wheel', (e) => { e.preventDefault(); scrub(e.deltaY * (e.deltaMode ? 16 : 1) / 260); }, { passive: false });
+  // One hand on the picture: across moves the line, up and down moves both pages, a tap stops and starts.
+  let grab = null;
+  screen.addEventListener('pointerdown', (e) => { if (e.button) return; screen.setPointerCapture(e.pointerId); grab = { y: e.clientY, x: e.clientX, far: false }; if (mode === 'over') { cancelAnimationFrame(sweep); } });
+  screen.addEventListener('pointermove', (e) => { if (!grab) return; const dy = e.clientY - grab.y, dx = e.clientX - grab.x; if (!grab.far && Math.abs(dy) + Math.abs(dx) < 5) return; grab.far = true; if (mode === 'over') { const r = screen.getBoundingClientRect(); setCut((e.clientX - r.left) / r.width); } else { scrub(-dy / 42); grab.y = e.clientY; } });
+  const drop = (e) => { if (grab && !grab.far && e.type === 'pointerup') { if (mode === 'over') { const r = screen.getBoundingClientRect(); setCut((e.clientX - r.left) / r.width); } else hold(!held); } grab = null; }; screen.addEventListener('pointerup', drop); screen.addEventListener('pointercancel', drop);
+  wipe.addEventListener('keydown', (e) => { const by = { ArrowRight: .04, ArrowLeft: -.04, Home: -1, End: 1 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); cancelAnimationFrame(sweep); setCut(cut + by); } });
+  document.addEventListener('keydown', (e) => { if (!box.open || e.target === bar) return; const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); go(by); } if (e.key === ' ' && !e.target.closest('button, a, input')) { e.preventDefault(); hold(!held); } });
+  narrow.addEventListener('change', () => { if (box.open) show(now); }); addEventListener('resize', () => { if (box.open) $$('.modes', box).forEach(slide); });
+  route();
+}
 draw();

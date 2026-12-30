@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test results, WebMold</title>
+<meta name="description" content="What WebMold got right and wrong on sites it had never seen.">
+<meta name="theme-color" content="#0b0c0d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="paper">
+<header><a class="logo" href="./">webmold</a></header>
+<main>
+<h1>What it gets right, and what it&nbsp;misses.</h1>
+<dl class="results">
+  <div><dt>65%</dt><dd><b>On five sites it had never seen.</b> It could prove 37 of 57 moving parts. Expect this number, not the next one.</dd></div>
+  <div><dt>3</dt><dd><b>Missed without a warning.</b> Moving parts on those five sites that the scan did not mention. We look for these first, because a tool that is wrong and quiet is the worst kind.</dd></div>
+  <div><dt>89%</dt><dd><b>On the 14 sites we practiced on.</b> 281 of 315 moving parts. Better, because we had seen them before.</dd></div>
+  <div><dt>164/164</dt><dd><b>Our own automatic tests.</b> They run WebMold on pages where we know the right answer.</dd></div>
+</dl>
+<div class="sheet">
+  <div class="learned">
+    <p><b>What is measured.</b> Distance, position and curve of each move, within 5%. Waits, within 0.12 seconds. As a second score, the design: type, layout, contrast, links, the phone, and the habits that give a generated page away.</p>
+    <p><b>What is not.</b> 3D, canvas and video. Loops, demos and small drawings. Your colors and your words. Whether the page is beautiful.</p>
+    <p><b>What a scan cannot open.</b> Pages behind a login, and pages drawn completely in 3D or canvas.</p>
+  </div>
+  <aside><h3>More answers</h3><p><a href="https://github.com/JaiManjhi/webmold/blob/main/docs/FAQ.md">Questions, and other ways to do this</a></p><p><a href="https://github.com/JaiManjhi/webmold#readme">The full documentation</a></p></aside>
+</div>
+</main>
+<footer><a href="./">Back to the page</a><a href="https://github.com/JaiManjhi/webmold">GitHub</a><a href="credits.html">Credits &amp; Removal</a></footer>
+</body>
+</html>
