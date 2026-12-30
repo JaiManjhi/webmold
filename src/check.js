@@ -19,7 +19,7 @@ const holds = s => s.type === 'pin' || s.type === 'bar';
 
 /** Returns { print, target, pass, total, rows, unjudged, sections, leftovers, meeting, first, craft, states, seconds }. The first numbers are the motion score. `craft` and `states` are { failed } when they could not be read. `section` limits the check to one section, and then no score is saved. `shelves` receives the reference's files, for whoever opens it next. */
 export async function check({ folder, url, target, section = null, shelves = {}, tell = () => {} }) {
-  const started = Date.now(), print = readBlueprint(folder, url), names = Object.keys(print.measured.views), page = await hostPage(target), browser = await launch(); let result;
+  const started = Date.now(), print = readBlueprint(folder, url), names = Object.keys(print.measured.views), page = await hostPage(target), browser = await launch().catch(e => { page.close(); throw e; }); let result;
   try {
     const done = await Promise.all(names.map(name => checkView({ browser, print, name, target: page.url, section, shelves, tell }))), rows = done.flatMap(d => d.rows);
     if (section && !names.some(n => +section >= 1 && +section <= print.measured.labels[n].sections.length)) throw new Refusal(`There is no section ${section}. This page has ${Math.max(...names.map(n => print.measured.labels[n].sections.length))}.`);

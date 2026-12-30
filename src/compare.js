@@ -25,7 +25,7 @@ export async function compare({ folder, url, target, phone = false, tell = () =>
 async function scored({ folder, url, target, phone, tell }) {
   tell('Measuring'); const shelves = {}, score = await check({ folder, url, target, shelves }), { print, pass, total, craft } = score, name = (phone ? ['mobile'] : ['desktop', 'mobile']).find(n => score.meeting[n]), rest = notScored(score);
   if (!name && phone) throw new Refusal('The scan found nothing that moves on the phone, or the phone was not scanned. Film it without --mobile.'); if (!name) throw new Refusal('The scan found nothing that moves, so there is nothing to score. Film the two pages without a scan, from another folder.');
-  const page = await hostPage(target), brand = JSON.parse(readFileSync(join(folder, '.webmold', 'brand.json'), 'utf8')).name;
+  const brand = JSON.parse(readFileSync(join(folder, '.webmold', 'brand.json'), 'utf8')).name, page = await hostPage(target);
   try {
     const text = { left: ['Reference', local(print.url) ? '' : hostOf(print.url)], right: ['Your Build', brand], badge: `Motion ${pass}/${total}${craft.failed ? '' : ` · Craft ${craft.percent}%`}`, tone: pass === total && craft.percent >= GOOD ? 'good' : 'open', note: craft.failed ? 'Craft could not be read' : 'Measured, not judged by eye', end: { scores: [{ big: `${pass}/${total}`, name: 'Motion', line: 'scenes within 5%' }, ...(craft.failed ? [] : [{ big: `${craft.percent}%`, name: 'Craft', line: `${craft.pass} of ${craft.total} checks` }])], rest: `Not scored: ${rest}` } };
     return { ...await shoot({ left: { url: print.url, shelf: shelves[name] }, right: { url: page.url }, view: VIEWS[name], route: route(score.meeting[name]), text, phone, file: join(print.proof, phone ? 'compare-mobile.mp4' : 'compare.mp4'), tell }), score: text.badge, rest };
@@ -34,13 +34,14 @@ async function scored({ folder, url, target, phone, tell }) {
 
 /** Two pages nobody scanned. Both go from top to bottom in the same time. */
 async function unscored({ folder, a, b, phone, tell }) {
-  tell('Opening'); const pages = []; for (const t of [a, b]) pages.push(await hostPage(address(t))); const shelves = pages.map(newShelf), browser = await launch(), view = phone ? VIEWS.mobile : VIEWS.desktop;
-  try {
+  tell('Opening'); const pages = [];
+  try { // from the first page on, so that whatever goes wrong closes it again. An open one would keep the command running for ever.
+    for (const t of [a, b]) pages.push(await hostPage(address(t))); const shelves = pages.map(newShelf), browser = await launch(), view = phone ? VIEWS.mobile : VIEWS.desktop;
     const seen = await Promise.all(pages.map((p, i) => lookOver(browser, p.url, view, shelves[i]))).finally(() => browser.close()), ends = seen.map(s => s.end), time = Math.min(LONGEST, Math.max(...ends) / SPEED);
     if (Math.max(...ends) < 40) throw new Refusal('Neither page scrolls, so there is nothing to compare.');
     const isLocal = pages.map(p => local(p.url)), label = i => isLocal[i] ? seen[i].title || hostOf(pages[i].url) : hostOf(pages[i].url), mine = !isLocal[0] && isLocal[1], name = i => (existsSync([a, b][i]) ? basename(resolve([a, b][i])).replace(/\.html?$/, '') : hostOf(pages[i].url)).replace(/[^\w.-]+/g, '-');
     const file = `${name(0)}-vs-${name(1)}${phone ? '-mobile' : ''}.mp4`, text = { left: [mine ? 'Reference' : '', label(0)], right: [mine ? 'Your Build' : '', label(1)], badge: 'Not scored', tone: 'none', note: 'Side by side, top to bottom', end: null };
-    return { ...await shoot({ left: { url: pages[0].url, shelf: shelves[0] }, right: { url: pages[1].url, shelf: shelves[1] }, view, route: steps(time, share => ends.map(end => Math.round(share * end))), text, phone, file: join(folder, file), tell }), score: null, rest: null };
+    return { ...await shoot({ left: { url: pages[0].url, shelf: shelves[0] }, right: { url: pages[1].url, shelf: shelves[1] }, view, route: steps(time, share => ends.map(end => Math.round(share * end))), text, phone, file: join(folder, '.webmold', file), tell }), score: null, rest: null };
   } finally { pages.forEach(p => p.close()); }
 }
 /** Goes down a page once, so late pictures are in and its real length is known. */
