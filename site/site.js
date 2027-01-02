@@ -86,6 +86,12 @@ if (matchMedia('(hover: hover)').matches) {
   }
 }
 
+/** This film is the heaviest thing on the page. It waits until the moving row above it is playing, or until somebody scrolls. */
+const first = (act) => {
+  let ready = 0; const go = () => { removeEventListener('scroll', go); document.removeEventListener('canplaythrough', count, true); clearTimeout(late); act(); }, count = () => { if (++ready > 2) go(); }, late = setTimeout(() => { if (calm || navigator.connection?.saveData) go(); }, 3000);
+  if (scrollY > 40) return go(); addEventListener('scroll', go, { passive: true }); document.addEventListener('canplaythrough', count, true);
+};
+
 // ---------- 1. the stage: scroll, handle and film are one and the same position ----------
 fetch('data/proof.json').then((r) => r.json()).then((data) => {
   const zone = $('.proof'), rail = $('.rail'), grip = $('.grip'), v = $('.scrub video'), R = .06, V = 1 / (1 - R); let d, last, aim = 0, now = 0, busy = false, then = 0;
@@ -94,7 +100,7 @@ fetch('data/proof.json').then((r) => r.json()).then((data) => {
   const setup = () => {
     d = data[narrow.matches ? 'mobile' : 'desktop']; const f = `${v.dataset.src}${narrow.matches ? '-tall' : ''}`; last = V * ((d.cut - d.start) / d.film - R / 2) * d.page;
     v.poster = `${f}.jpg`; [v.width, v.height] = narrow.matches ? [780, 820] : [1836, 558]; if (v.src) { v.src = `${f}.mp4`; v.preload = 'auto'; }
-    near(zone, () => { v.src = `${f}.mp4`; v.preload = 'auto'; v.load(); });
+    near(zone, () => first(() => { if (!v.src) { v.src = `${f}.mp4`; v.preload = 'auto'; v.load(); } }));
   };
   const span = () => zone.offsetHeight - innerHeight, top = () => zone.getBoundingClientRect().top + scrollY;
   const seek = () => { if (v.readyState < 1 || v.seeking) return; const t = Math.min(second(now * last / d.page), v.duration - .05); if (Math.abs(v.currentTime - t) > .012) v.currentTime = t; };
