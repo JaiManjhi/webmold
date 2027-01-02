@@ -52,7 +52,7 @@ document.addEventListener('click', async (e) => {
   for (const el of $$('[data-in]')) {
     const kind = el.dataset.in, set = (p) => el.style.setProperty('--p', out(p).toFixed(4));
     if (kind === 'words') { if (!calm) { const list = chop(el, true), spread = share(list, 2.2); add(el, .97, .66, (p) => spread(out(p))); } }
-    else if (kind === 'open') add(el, 1, .36, set); else if (kind === 'line') add(el, .98, .6, set); else add(el, .98, .74, set);
+    else if (kind === 'open') add(el, 1, .36, set); else if (kind === 'line') add(el, .98, .6, set); else if (kind === 'part') { const late = $$('.lines [data-in=part]').indexOf(el) % 2 * .07; add(el, 1.02 - late, .86 - late, set); } else add(el, .98, .74, set);
   }
   if (!calm) for (const el of $$('[data-read]')) add(el, .84, .56, share(chop(el), 5), true);
   for (const li of $$('.steps li')) add(li, .64, .64, (p) => { li.style.setProperty('--done', p.toFixed(4)); li.classList.toggle('on', p > .004); }, true);
@@ -110,66 +110,63 @@ fetch('data/proof.json').then((r) => r.json()).then((data) => {
   setup(); narrow.addEventListener('change', () => { setup(); paint(); }); paint(); draw();
 });
 
-// ---------- 2. the gallery: every film loads late, plays in view, and can be stopped ----------
-const wall = $('.wall'), pairs = $$('.pair', wall), N = pairs.length;
-for (const film of $$('.film', wall)) {
-  const v = $('video', film), b = $('.play', film), wide = [v.dataset.src, v.width, v.height]; let held = calm, seen = false, resting = false;
-  const label = () => { b.textContent = held ? 'Play' : 'Pause'; };
-  const run = () => { if (!v.src) return; if (seen && !held && !resting) v.play().catch((e) => { if (e.name === 'NotAllowedError') { held = true; label(); } }); else v.pause(); };
-  // On a phone the pair is another film: the phone version, or the original on top of ours.
-  const cut = () => { const t = narrow.matches && v.dataset.tall, src = t ? `${t}.mp4` : wide[0]; v.dataset.src = src; if (v.poster) v.poster = src.replace('.mp4', '.jpg'); if (v.dataset.tall) { v.width = t ? 780 : wide[1]; v.height = t ? Number(v.dataset.high) : wide[2]; } if (v.src && !v.src.endsWith(src)) { v.src = src; run(); } };
-  cut(); narrow.addEventListener('change', cut); label();
-  film.fetch = () => { if (!v.src) { v.poster = v.dataset.src.replace('.mp4', '.jpg'); v.src = v.dataset.src; run(); } }; near(film, film.fetch, '500px 0px'); inside(film, (on) => { seen = on; run(); }, .35);
-  b.addEventListener('click', () => { held = !held; label(); run(); });
-  film.hold = (on) => { held = on; label(); run(); }; film.rest = (on) => { resting = on; run(); };
-}
+// ---------- 2. the showcase: every pair lies open. The films load late and play while they are in view ----------
+const pairs = $$('.pair'), N = pairs.length, reels = [], holds = $$('.hold'); let stopped = calm || !!navigator.connection?.saveData, large = false;
+const reel = (film) => {
+  const v = $('video', film); let seen = false;
+  const me = {
+    run() { if (!v.src) return; if (seen && !stopped && !large) v.play().catch((e) => { if (e.name === 'NotAllowedError') halt(true); }); else v.pause(); },
+    fetch() { if (!v.src) { v.poster = v.dataset.src.replace('.mp4', '.jpg'); v.src = v.dataset.src; me.run(); } },
+    see(on) { if (on !== seen) { seen = on; if (on) me.fetch(); me.run(); } },
+  };
+  reels.push(me); return me;
+};
+const halt = (on) => { stopped = on; for (const r of reels) r.run(); for (const b of holds) b.textContent = on ? 'Play films' : 'Pause films'; belt.wake(); };
+for (const p of pairs) { const film = $('.film', p), me = reel(film); near(film, me.fetch, '500px 0px'); inside(film, me.see, .3); }
 
-// The row of pairs. It is a ring: what leaves at the top comes back at the bottom, so it never ends and never jumps.
-// On a phone the same row lies on its side and is moved by the thumb.
-const ring = (() => {
-  const titles = $$('.title'), foot = $('.wall-foot'), said = $('.count', foot), hold = $('.hold', foot), films = pairs.map((p) => $('.film', p)), pictures = films.map((f) => $('video', f)), belt = $('.belt', wall), STAY = 7000;
-  const names = pairs.map((p, i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: p.dataset.name }); b.addEventListener('click', () => go(i)); $('.names').append(b); return b; });
-  let at = 0, speed = 0, to = 0, dwell = 0, held = calm, seen = false, over = -1, away = false, busy = false, then = 0, step = 0, on = -1, told = null, enter = calm ? 1 : 0;
-  const mark = () => { const i = over >= 0 ? over : mod(Math.round(to), N), here = enter > .42; if (i === on && here === told) return; on = i; told = here; titles.forEach((t, k) => t.classList.toggle('on', here && k === i)); pairs.forEach((p, k) => p.classList.toggle('on', k === i)); names.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); said.textContent = `${i + 1} of ${N}`; };
-  const place = () => {
-    if (narrow.matches) return;
-    pairs.forEach((p, i) => {
-      let pos = mod(i - at, N); if (pos > N - 1) pos -= N; const shown = pos > -.999 && pos < 1.999, late = (1 - clamp(enter * 1.5 - Math.max(0, pos) * .5)) ** 3, gone = clamp(-pos);
-      p.style.transform = `translateY(${((pos + late * .55) * step).toFixed(2)}px) scale(${(1 - gone * .035).toFixed(4)})`; p.style.opacity = ((1 - gone * .75) * (1 - late)).toFixed(3); p.style.visibility = shown ? 'visible' : 'hidden'; if (p.inert === shown) p.inert = !shown;
-      pictures[i].style.transform = `translateY(${clamp((.5 - pos) * 2, -3, 3).toFixed(3)}%)`; if (seen && pos < 2.6) films[i].fetch();
+// The moving row on the first screen. It is a ring: what leaves on the left comes back on the right.
+// It drifts by itself, stops under the pointer, can be thrown by hand, and gets a push from the scroll.
+const belt = (() => {
+  const box = $('.belt'), track = $('.track', box), DRIFT = 54;
+  const order = 'slather bilge largelyair ombra oddglove humhaw tamsin hammer woolly mawkin ostrel gallcomb noctave fairhand pfft twain lamella'.split(' '), place = (p) => (order.indexOf(p.dataset.film) + 99) % 99;
+  const tiles = [...pairs].sort((a, b) => place(a) - place(b)).map((p) => {
+    const t = document.createElement('div'), film = $('.film', p).cloneNode(true); t.className = 'tile'; film.classList.remove('lit'); film.removeAttribute('data-in'); film.removeAttribute('style');
+    t.append(film, ...$$('.tag', p).map((g) => g.cloneNode(true))); for (const a of $$('.tag a', t)) a.replaceWith(a.textContent);
+    const look = $('.look', t); look.tabIndex = -1; look.draggable = false; track.append(t); return { t, film, me: reel(film), turn: null };
+  });
+  let x = 0, v = calm ? 0 : DRIFT, per = 0, wide = 0, seen = false, over = false, busy = false, then = 0, grab = null, thrown = false, was = scrollY;
+  const rests = () => stopped || over || large;
+  const lay = (fresh) => {
+    track.style.transform = `translate3d(${(-x).toFixed(2)}px, 0, 0)`;
+    tiles.forEach((o, i) => {
+      const turn = Math.ceil((x - 1.5 * per - i * per) / (per * N)), home = (i + turn * N) * per, at = home - x; if (fresh || turn !== o.turn) { o.turn = turn; o.t.style.transform = `translateX(${home}px)`; }
+      if (seen && at < wide + per) o.me.fetch(); o.me.see(seen && at < wide - 8 && at + per > 30);
     });
   };
   const loop = (t) => {
-    const dt = Math.min(48, t - then || 16) / 1000; then = t; let moving = false;
-    // Critically damped: it starts softly, lands softly, and never swings over.
-    if (at !== to) { if (calm) at = to; else { const w = 5.2; for (let n = 0; n < 4; n++) { speed += (w * w * (to - at) - 2 * w * speed) * dt / 4; at += speed * dt / 4; } if (Math.abs(to - at) < .0006 && Math.abs(speed) < .002) { at = to; speed = 0; } moving = at !== to; } place(); }
-    const waits = held || away || over >= 0 || !seen || document.hidden || foot.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-    if (!waits && !moving) { dwell += dt * 1000 / STAY; if (dwell >= 1) { to += 1; dwell = 0; mark(); } films[on].style.setProperty('--dwell', Math.max(0, dwell).toFixed(4)); }
-    if (seen && !narrow.matches && (moving || !held)) requestAnimationFrame(loop); else busy = false;
+    const dt = clamp(t - then || 16, 0, 48) / 1000; then = t;
+    if (!grab?.on) { const to = rests() ? 0 : DRIFT; v = to + (v - to) * Math.exp(-dt / (over && Math.abs(v) < 130 ? .16 : .5)); if (!to && Math.abs(v) < .6) v = 0; x += v * dt; }
+    lay(); if (seen && !document.hidden && (v || grab?.on)) requestAnimationFrame(loop); else busy = false;
   };
-  const wake = () => { if (!busy && !narrow.matches) { busy = true; then = performance.now(); requestAnimationFrame(loop); } };
-  const card = () => pairs[1].offsetLeft - pairs[0].offsetLeft, lay = (i, soft) => belt.scrollTo({ left: i * card(), behavior: soft && !calm ? 'smooth' : 'instant' });
-  const turn = (by) => { if (narrow.matches) { const i = mod(to + by, N); return lay(i, Math.abs(i - to) < 2); } to = Math.round(to) + by; dwell = 0; over = -1; mark(); films[on].style.setProperty('--dwell', 0); if (!seen) at = to; place(); wake(); };
-  /** Straight to one pair. It slides in from next door, so sixteen others do not fly past, and it stays longer because somebody asked for it. */
-  const go = (i) => { const pos = mod(i - Math.round(to), N); over = -1; if (pos) { const by = pos > N / 2 ? pos - N : pos; to = Math.round(to) + by; speed = 0; at = to - Math.sign(by); if (Math.abs(by) > 1 && !calm) wall.animate({ opacity: [0, 1] }, { duration: 420, easing: 'ease-out' }); } dwell = -1; mark(); films[i].style.setProperty('--dwell', 0); if (!seen) at = to; place(); wake(); };
-  belt.addEventListener('scroll', () => { if (!narrow.matches) return; const i = clamp(Math.round(belt.scrollLeft / card()), 0, N - 1); if (i !== to) { to = at = i; mark(); } films[mod(i + 1, N)].fetch(); }, { passive: true });
-  const size = () => { if (narrow.matches) { for (const p of pairs) { p.style.cssText = ''; p.inert = false; } for (const v of pictures) v.style.transform = ''; return; } step = wall.offsetHeight - pairs[0].offsetHeight; place(); wake(); };
-  pairs.forEach((p, i) => { p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && Math.abs(to - at) < .2) { over = i; mark(); } }); p.addEventListener('pointerleave', () => { if (over >= 0) { over = -1; dwell = 0; mark(); } }); p.addEventListener('focusin', () => { if ($('.look', p).matches(':focus-visible')) { over = i; mark(); } }); p.addEventListener('focusout', () => { over = -1; mark(); }); });
-  foot.addEventListener('click', (e) => { const b = e.target.closest('.step'); if (b) turn(Number(b.dataset.by)); });
-  const label = () => { hold.textContent = held ? 'Play' : 'Pause'; }; label();
-  hold.addEventListener('click', () => { held = !held; label(); films.forEach((f) => f.hold(held)); wake(); });
-  inside(wall, (yes) => { seen = yes; if (yes) { place(); wake(); } }); new ResizeObserver(size).observe(wall); narrow.addEventListener('change', size);
-  if (!calm) drawn.push((y, vh) => { const r = wall.getBoundingClientRect(), p = clamp((vh * 1.02 - r.top) / (vh * .62)); if (p !== enter) { enter = p; mark(); place(); } });
-  mark(); size();
-  return {
-    rest(yes) { away = yes; films.forEach((f) => f.rest(yes)); wake(); },
-    /** Puts a pair in the window at once, for coming back from the large view. */
-    show(i) { if (narrow.matches) return lay(i); const pos = mod(i - to, N); if (pos > 1) { to += pos; at = to; speed = 0; dwell = 0; } over = -1; mark(); place(); },
-  };
+  const wake = () => { if (!busy && seen && !document.hidden && (!rests() || v || grab?.on)) { busy = true; then = performance.now(); requestAnimationFrame(loop); } };
+  const size = () => { const old = per, w = tiles[0].t.offsetWidth; if (!w) return; per = w + clamp(innerWidth * .015, 14, 26); wide = box.clientWidth; x = old ? x / old * per : -parseFloat(getComputedStyle($('.hero')).paddingLeft); lay(true); };
+  box.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { over = !!e.target.closest('.film'); wake(); } }); box.addEventListener('pointerleave', () => { over = false; wake(); });
+  box.addEventListener('pointerdown', (e) => { thrown = false; if (!e.button) grab = { id: e.pointerId, from: e.clientX, at: x, t: e.timeStamp, on: false }; });
+  box.addEventListener('pointermove', (e) => {
+    if (!grab || e.pointerId !== grab.id) return; const dx = e.clientX - grab.from; if (!grab.on) { if (Math.abs(dx) < 6) return; grab.on = thrown = true; box.setPointerCapture(e.pointerId); box.classList.add('held'); v = 0; }
+    const dt = Math.max(1, e.timeStamp - grab.t) / 1000, to = grab.at - dx; v += ((to - x) / dt - v) * .5; x = to; grab.t = e.timeStamp; wake();
+  });
+  const drop = (e) => { if (!grab) return; if (grab.on) { v = e.timeStamp - grab.t > 90 || calm ? 0 : clamp(v, -2600, 2600); box.classList.remove('held'); } grab = null; wake(); }; box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
+  box.addEventListener('click', (e) => { if (thrown) { e.preventDefault(); e.stopPropagation(); } }, true); box.addEventListener('dragstart', (e) => e.preventDefault());
+  box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); x += e.deltaX; lay(); } }, { passive: false });
+  inside(box, (on) => { seen = on; lay(); wake(); }); document.addEventListener('visibilitychange', wake); new ResizeObserver(size).observe(box);
+  if (!calm) drawn.push((y) => { const by = y - was; was = y; if (seen && !rests() && !grab) { v = clamp(v + by * 2.4, -900, 900); wake(); } });
+  size(); return { box, tiles, wake };
 })();
+for (const b of holds) b.addEventListener('click', () => halt(!stopped)); if (stopped) halt(true);
 
 // The label that follows the hand over a film.
-if (matchMedia('(hover: hover)').matches) for (const film of $$('.film', wall)) {
+if (matchMedia('(hover: hover)').matches) for (const film of $$('.film')) {
   const tag = $('.look span', film); let x = 0, y = 0, tx = 0, ty = 0, busy = false;
   const step = () => { x += (tx - x) * .2; y += (ty - y) * .2; tag.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 50%)`; busy = Math.abs(tx - x) + Math.abs(ty - y) > .3; if (busy) requestAnimationFrame(step); };
   const aim = (e, now) => { const r = film.getBoundingClientRect(); tx = clamp(e.clientX - r.left, 64, r.width - 64); ty = clamp(e.clientY - r.top, 26, r.height - 26); if (now || calm) { x = tx; y = ty; } if (!busy) { busy = true; requestAnimationFrame(step); } };
@@ -179,7 +176,7 @@ if (matchMedia('(hover: hover)').matches) for (const film of $$('.film', wall)) 
 // ---------- one pair, large. Its address is #compare/name ----------
 {
   const box = $('.compare'), table = $('.table', box), screen = $('.screen', box), v = $('video', screen), [first, second] = $$('canvas', screen), wipe = $('.wipe', box), run = $('.run', box), bar = $('.time input', box), track = $('.time label', box), hint = $('.time > p', box), touch = matchMedia('(hover: none)').matches;
-  const names = pairs.map((p) => p.dataset.film); let now = 0, mode = 'side', kind = 'wide', held = calm, aim = -1, cut = .5, halves = null, pushed = false, busy = false, sweep = 0;
+  const names = pairs.map((p) => p.dataset.film); let now = 0, source = null, mode = 'side', kind = 'wide', held = calm, aim = -1, cut = .5, halves = null, pushed = false, busy = false, sweep = 0;
   const HALF = [[0, 0, .5, 1], [.5, 0, .5, 1]], PHONES = [[8 / 780, 8 / 820, 376 / 780, 804 / 820], [400 / 780, 8 / 820, 376 / 780, 804 / 820]];
   const setCut = (p) => { cut = clamp(p); table.style.setProperty('--cut-at', cut.toFixed(4)); wipe.setAttribute('aria-valuenow', Math.round(cut * 100)); };
   const blit = () => { if (mode !== 'over' || !halves || v.readyState < 2) return; const W = v.videoWidth, H = v.videoHeight; [first, second].forEach((c, k) => { const [x, y, w, h] = halves[k], cw = Math.round(w * W), ch = Math.round(h * H); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } c.getContext('2d').drawImage(v, x * W, y * H, w * W, h * H, 0, 0, cw, ch); }); };
@@ -208,15 +205,19 @@ if (matchMedia('(hover: hover)').matches) for (const film of $$('.film', wall)) 
   const swing = () => { cancelAnimationFrame(sweep); if (calm) return setCut(.5); const t0 = performance.now(), f = (t) => { const p = clamp((t - t0) / 1100), e = p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; setCut(1 - e * .5); if (p < 1) sweep = requestAnimationFrame(f); }; f(t0); };
   /** Lets the small film grow into the large one, and back, where the browser can. */
   const morph = (a, z, change) => { if (!document.startViewTransition || calm || narrow.matches || !a) return change(); a.style.viewTransitionName = 'pair'; const t = document.startViewTransition(() => { a.style.viewTransitionName = ''; change(); const to = z(); if (to) to.style.viewTransitionName = 'pair'; }); for (const p of [t.ready, t.updateCallbackDone]) p.catch(() => {}); t.finished.catch(() => {}).then(() => { const to = z(); if (to) to.style.viewTransitionName = ''; }); };
-  const open = (i, from) => { mode = 'side'; kind = 'wide'; held = calm; setCut(.5); const w = $('video', pairs[i]), film = from ? $('.film', pairs[i]) : null; morph(film, () => screen, () => { box.showModal(); box.focus({ preventScroll: true }); show(i, w.currentTime, from ? still(w) : ''); ring.rest(true); }); };
-  const shut = () => { if (!box.open) return; ring.show(now); if (narrow.matches) wall.scrollIntoView({ block: 'center', behavior: 'instant' }); morph(screen, () => $('.film', pairs[now]), () => box.close()); };
+  /** The small films are short cuts of the whole ones, so the large one goes on at the same moment. On a phone it is another film. */
+  const since = (w) => narrow.matches ? 0 : w.currentTime + Number(w.dataset.from);
+  const rest = (on) => { large = on; for (const r of reels) r.run(); belt.wake(); };
+  const open = (i, film) => { mode = 'side'; kind = 'wide'; held = calm; source = film; setCut(.5); const w = $('video', film ?? pairs[i]); morph(film, () => screen, () => { box.showModal(); box.focus({ preventScroll: true }); show(i, film ? since(w) : 0, film && !narrow.matches ? still(w) : ''); rest(true); }); };
+  const inRow = () => !!source && belt.box.contains(source), home = () => { if (inRow()) return $('.look', source).hash === `#compare/${names[now]}` ? source : null; return $('.film', pairs[now]); };
+  const shut = () => { if (!box.open) return; if (!inRow()) { const r = $('.film', pairs[now]).getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 40) pairs[now].scrollIntoView({ block: 'center', behavior: 'instant' }); } morph(screen, home, () => box.close()); };
   // The address is the truth: a click changes it, and the back button and a shared link work the same way.
-  const route = () => { const i = names.indexOf(location.hash.match(/^#compare\/(\w+)$/)?.[1]); if (i < 0) shut(); else if (!box.open) open(i, false); else if (i !== now) show(i); };
+  const route = () => { const i = names.indexOf(location.hash.match(/^#compare\/(\w+)$/)?.[1]); if (i < 0) shut(); else if (!box.open) open(i, null); else if (i !== now) show(i); };
   const leave = () => { if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); shut(); } };
   const go = (by) => { const i = mod(now + by, N); history.replaceState(null, '', `#compare/${names[i]}`); show(i); };
   history.scrollRestoration = 'auto'; addEventListener('popstate', route);
-  pairs.forEach((p, i) => $('.look', p).addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); history.pushState(null, '', `#compare/${names[i]}`); pushed = true; open(i, true); }));
-  box.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.load(); busy = false; ring.rest(false); $('.look', pairs[now]).focus({ preventScroll: true }); });
+  for (const film of $$('.film')) $('.look', film).addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); const name = e.currentTarget.hash; history.pushState(null, '', name); pushed = true; open(names.indexOf(name.slice(9)), film); });
+  box.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.load(); busy = false; rest(false); if (!inRow()) $('.look', pairs[now]).focus({ preventScroll: true }); });
   box.addEventListener('cancel', (e) => { e.preventDefault(); leave(); }); $('.compare-close', box).addEventListener('click', leave);
   box.addEventListener('click', (e) => { const s = e.target.closest('.step'), m = e.target.closest('[data-mode]'), k = e.target.closest('[data-kind]'); if (s) go(Number(s.dataset.by)); if (m && m.dataset.mode !== mode) { mode = m.dataset.mode; layout(); if (mode === 'over') swing(); wake(); } if (k && k.dataset.kind !== kind) { kind = k.dataset.kind; show(now, 0); } });
   run.addEventListener('click', () => hold(!held));
