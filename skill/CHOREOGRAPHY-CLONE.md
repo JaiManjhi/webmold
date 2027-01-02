@@ -91,7 +91,7 @@ Films, layers, chrome, contour tracing, build and checks stay as they are, with 
 
 ## Step 3. Build
 
-**Order:** tokens and chrome, then the centrepiece alone, then the wide film scene by scene, then the phone film. Fonts, lines and spacing: `library/TASTE-BIBLE.md`. Hovers, menus, patterns and drawings: `library/MICRO-CRAFT.md`, only the recipe you need. Take pictures after each one and compare with the reference before going on.
+**Order:** tokens and chrome, then the centrepiece alone, then the wide film scene by scene, then the phone film. Fonts, lines and spacing: `library/TASTE-BIBLE.md`. Hovers, menus, patterns and drawings: `library/MICRO-CRAFT.md`, only the recipe you need. Glass, spirals, soft or breaking things, day and night, pictures made in code: `library/SCENE-CRAFT.md`. Take pictures after each one and compare with the reference before going on.
 
 **The centrepiece decides the page.** Give it more time than anything else.
 
@@ -127,6 +127,8 @@ Films, layers, chrome, contour tracing, build and checks stay as they are, with 
 | The background still tells the old story | The new pattern was right in theory and drew closed soft blobs | Look at the background alone. It has to *say* the new subject |
 | A matte black object looks like a hole | Its paint was nearly black | Paint it dark gray, with light that falls off across it |
 | A clone that passed every check, and about ten scenes were wrong | It was judged after jumps and in stills | Scroll through each scene, and compare rows of frames side by side |
+| A mask on a layer hides everything in it | Its children are all `absolute`, so the layer is 0 px high | Give the layer `position: absolute; inset: 0` |
+| The menu turns white on a white page | `mix-blend-mode` has nothing to mix with | Put the ground colour on the parent, not only on the canvas |
 | The last row never finishes moving | The page ends before its trigger does | Clamp the end of the last trigger to the end of the page |
 
 ## Step 4. Verify and fix

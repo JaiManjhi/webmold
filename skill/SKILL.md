@@ -23,7 +23,7 @@ This file is for the other job: an ordinary page rebuilt for the user's own bran
 
 ### The library
 
-Six files in `library/`, next to this one, for both jobs. **Open one when you reach its moment, use it, and go on. Do not read them all at the start:** together they are longer than the page you are building.
+Seven files in `library/`, next to this one, for both jobs. **Open one when you reach its moment, use it, and go on. Do not read them all at the start:** together they are longer than the page you are building.
 
 | At this moment | Open |
 |---|---|
@@ -32,6 +32,7 @@ Six files in `library/`, next to this one, for both jobs. **Open one when you re
 | Choosing fonts, tracking, lines, shadows, spacing | `library/TASTE-BIBLE.md` |
 | Writing any words, buttons or form texts | `library/COPY-AND-CONVERSION.md` |
 | Building a hover, tab, menu, fold, background or a drawing, and `interactions.md` has no numbers for it | `library/MICRO-CRAFT.md`. Search it for `recipe:` and read only that part |
+| The main thing on the page is drawn: WebGL, canvas, a spiral of pictures, glass, something soft or breaking, or you need pictures and have no photos | `library/SCENE-CRAFT.md`, only the part you need |
 | The page is built, before you hand over | `library/CRITIQUE-CHECKLIST.md` |
 
 A photo from the user goes through `node <this folder>/tools/photo.mjs <photo> <folder> --paper "#..." --ink "#..."` before it goes on the page.
@@ -138,6 +139,7 @@ In React, Vue or similar, load the script without `data-motion` and call `WebMol
 | D5 | `data-scene="D5"` |
 | D5 M2 | one element, both sizes: `data-scene="D5 M2"` |
 | D22, 3 x | the same label on each of the three, in order |
+| D4, 6 x, a word whose letters move | the label on each letter, never on the whole word |
 | D17.1 to D17.8 | one label per part: `data-scene="D17.1"`, `data-scene="D17.2"` and so on |
 | A2 | `data-anchor="A2"` on the block or blocks it describes |
 
