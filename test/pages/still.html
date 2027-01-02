@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<!-- A page that is one fixed screen, so its body has no height at all. Its name holds signs that mean something else in a pattern. -->
+<title>Ben &amp; Co-op, Ltd</title>
+<meta property="og:site_name" content="Ben &amp; Co-op, Ltd">
+<style>
+  body{margin:0;font-family:Georgia,serif;color:#222}
+  .stage{position:fixed;inset:0;background:#f4efe6}
+  h1,p{position:absolute;left:24px;margin:0;animation:in .8s .2s cubic-bezier(.2,.7,.2,1) both}
+  h1{top:120px;font-size:44px;line-height:1.1}
+  p{top:360px;width:300px;font-size:18px;line-height:1.5;animation-delay:.5s}
+  @keyframes in{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="stage"><h1>Bread, since five this morning</h1><p>We bake four loaves and no cakes. Come before nine, or come tomorrow and be earlier.</p></div>
+</body>
+</html>

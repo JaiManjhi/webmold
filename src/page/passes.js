@@ -268,7 +268,9 @@ export function sections() {
     const found = split(document.body, 0).filter(el => el !== document.body || !kids(el).length);
     const rows = (found.length ? found : [document.body]).map(el => ({ key: W.key(el), box: W.box(el) })).filter(q => q.box[3] >= 60).sort((a, b) => a.box[1] - b.box[1]);
     // A block that lies on top of a bigger one is part of it, not a section of its own.
-    return rows.filter((q, i) => !rows.some((o, j) => j !== i && (o.box[3] > q.box[3] || (o.box[3] === q.box[3] && j < i)) && Math.min(o.box[1] + o.box[3], q.box[1] + q.box[3]) - Math.max(o.box[1], q.box[1]) > .8 * q.box[3]));
+    const own = rows.filter((q, i) => !rows.some((o, j) => j !== i && (o.box[3] > q.box[3] || (o.box[3] === q.box[3] && j < i)) && Math.min(o.box[1] + o.box[3], q.box[1] + q.box[3]) - Math.max(o.box[1], q.box[1]) > .8 * q.box[3]));
+    // Where everything is fixed or laid on top, the body itself has no height. The page is still one section, as large as the screen.
+    return own.length ? own : [{ key: W.key(document.body), box: [0, 0, innerWidth, innerHeight + W.scrollEnd()] }];
   });
 }
 

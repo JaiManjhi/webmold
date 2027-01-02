@@ -151,7 +151,7 @@ function leftovers(pages) {
     if (theirs.host === mine.host) continue; const lines = new Set(theirs.lines), files = new Set(theirs.pictures.map(u => u.split('/').pop()).filter(f => f.length > 8));
     mine.lines.filter(l => lines.has(l)).forEach(l => out.sentences.add(l));
     mine.pictures.filter(u => new URL(u).host === theirs.host || theirs.pictures.includes(u) || files.has(u.split('/').pop())).forEach(u => out.pictures.add(u));
-    if (theirs.name.length > 2 && new RegExp(`(^|[^\\p{L}])${theirs.name.replace(/[^\p{L}\p{N} ]/gu, '\\$&')}($|[^\\p{L}])`, 'u').test(mine.text)) out.name = theirs.name;
+    if (theirs.name.length > 2 && new RegExp(`(^|[^\\p{L}])${theirs.name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}($|[^\\p{L}])`, 'u').test(mine.text)) out.name = theirs.name;
   }
   return { sentences: [...out.sentences], pictures: [...out.pictures], name: out.name };
 }
