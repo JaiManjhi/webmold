@@ -130,6 +130,8 @@ main > section { position: relative; padding-inline: var(--pad); }
 .title .name { font: 420 clamp(40px, 17cqw, 104px)/.96 var(--head); font-stretch: 84%; letter-spacing: -.035em; color: var(--ink); max-width: none; padding: .16em .06em .22em; margin: -.16em -.06em 0 -.09em; }
 .title p { clip-path: inset(0 0 100% 0); transform: translateY(26px); opacity: 0; transition: clip-path .4s var(--quick), transform .4s var(--quick), opacity .3s var(--quick); }
 .title.on p { clip-path: inset(0); transform: none; opacity: 1; transition: clip-path .95s .16s var(--editorial), transform .95s .16s var(--editorial), opacity .5s .16s; } .title.on p + p { transition-delay: .24s; } .title.on .by { transition-delay: .32s; }
+.names { display: grid; grid-auto-flow: column; grid-template-rows: repeat(9, auto); justify-content: start; gap: 0 clamp(18px, 7cqw, 40px); margin: auto 0 clamp(14px, 2.6svh, 26px); }
+.names button { font-size: 15px; line-height: 20px; padding: clamp(2px, .42svh, 5px) 0; color: var(--low); white-space: nowrap; transition: color .15s var(--quick), translate .5s var(--editorial); } .names [aria-current] { color: var(--ink); translate: 8px 0; }
 .wall { height: calc(var(--step) * 2 - var(--gap)); overflow: clip; overflow-clip-margin: 2px; min-width: 0; }
 .belt { position: relative; height: 100%; }
 .pair { min-width: 0; }
@@ -221,15 +223,19 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 36px; padding: 0 var(--pad) 36
 @media (hover: hover) {
   a:hover { text-decoration-color: currentColor; } footer a:hover, .quiet:hover { color: var(--ink); }
   .command:hover { background: #fff; } .bar .copy:hover, .compare-close:hover, .cmd:not(.open):hover > .roll, .cmd button:hover { background: var(--ink); color: var(--bg); } .bar .copy:hover code { color: inherit; }
-  .rail:hover .grip { background: #fff; } .hold:hover, .modes button:hover { color: var(--ink); }
+  .rail:hover .grip { background: #fff; } .hold:hover, .names button:hover, .modes button:hover { color: var(--ink); }
   .pair .film:hover .look span { opacity: 1; scale: 1; } .pair .film:hover video { scale: 1.025; }
-  .step:hover { background: var(--ink); color: var(--bg); } .step:hover svg { transform: translateX(3px); } .step.back:hover svg { transform: scaleX(-1) translateX(3px); } .reel .step:hover svg { transform: translateY(3px) rotate(90deg); } .reel .step.back:hover svg { transform: translateY(-3px) rotate(-90deg); }
+  .step:hover { background: var(--ink); color: var(--bg); } .step:hover svg { transform: translateX(3px); } .step.back:hover svg { transform: scaleX(-1) translateX(3px); } 
 }
+@media (hover: hover) and (min-width: 761px) { .reel .step:hover svg { transform: translateY(3px) rotate(90deg); } .reel .step.back:hover svg { transform: translateY(-3px) rotate(-90deg); } }
 @media (hover: none) { .look span { display: none; } }
+/* a low window has no room for the list of names */
+@media (min-width: 761px) and (max-height: 690px) { .names { display: none; } }
 .look:focus-visible span { opacity: 1; scale: 1; }
 
 /* ---------- smaller windows ---------- */
 @media (max-width: 1100px) {
+  .names { margin-bottom: 14px; column-gap: 16px; } .names button { font-size: 14px; line-height: 18px; padding: 0; }
   .modes { margin-right: 6px; } .modes button { padding: 0 10px; } .start { grid-template-columns: 4fr 7fr; }
   .about .facts { grid-template-columns: 1fr 1fr; min-width: 0; } .facts .wide { grid-column: 1 / -1; }
 }
@@ -245,10 +251,13 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 36px; padding: 0 var(--pad) 36
   .stage { --gutter: 0px; width: min(100%, calc((100svh - var(--bar) - 252px) * .9512)); min-width: 0; } .tag { font-size: 14px; } .stage .tag.ours { padding-left: 24px; }
   .js :is(.stage, .phones, .table) .tag { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; height: auto; line-height: 19px; padding-bottom: 8px; } .js :is(.stage, .phones, .table) .tag span { text-align: left; }
   .truth { flex-direction: column; font-size: 15px; line-height: 21px; } .hint { color: var(--low); }
-  .reel { display: block; padding-top: 72px; } .reel-words { display: none; } .wall { height: auto; overflow: visible; } .belt { height: auto; } .pair + .pair { margin-top: 56px; }
+  .reel { display: flex; flex-direction: column; align-items: stretch; padding-top: 72px; } .reel-words { display: contents; } .titles, .names, .wall-foot .hold { display: none; } .wall-foot { order: 1; margin-top: 26px; } .wall { height: auto; overflow: visible; }
+  /* one pair at a time, and the edge of the next one says that there is more */
+  .belt { height: auto; display: flex; align-items: flex-start; gap: 16px; --card: min(calc(100vw - 2 * var(--pad) - 22px), 430px); margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad) max(var(--pad), calc(100vw - var(--pad) - var(--card))); scroll-padding-inline: var(--pad); overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .belt::-webkit-scrollbar { display: none; }
+  .pair { flex: none; width: var(--card); scroll-snap-align: start; scroll-snap-stop: always; } .reel .step svg { transform: none; } .reel .step.back svg { transform: scaleX(-1); }
   .pair .tag { height: auto; } .js .phones .tag.ours { padding-left: 12px; } .pair .phones .tag span { white-space: normal; max-width: 100%; overflow-wrap: anywhere; } .pair .film video { width: 100%; height: auto; }
   .idea { display: block; padding-top: 14px; font: 420 22px/1.15 var(--head); font-stretch: 84%; letter-spacing: -.01em; }
-  .js .duo:not(.phones) { display: block; position: relative; } .js .duo:not(.phones) .tag { height: 40px; font-size: 13px; }
+  .js .duo:not(.phones) { display: block; position: relative; } #pair-ostrel .duo { width: 80%; } .js :is(#pair-ostrel, #pair-noctave) .tag { font-size: 12px; gap: 8px; } #pair-noctave .duo { width: 97%; } .js .duo:not(.phones) .tag { height: 40px; font-size: 13px; }
   .js .duo:not(.phones) .tag.ours { position: absolute; z-index: 1; left: 0; right: 0; top: calc(40px + (100% - 40px) * var(--cut)); height: calc((100% - 40px) * var(--gap)); padding: 0; background: var(--bg); }
   .why { padding-top: 130px; } .row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 72px; }
   .start { padding-block: 130px 96px; } .steps li { grid-template-columns: 58px minmax(0, 1fr); padding-bottom: 64px; } .n { font-size: 38px; padding-left: 14px; } .do > p { font-size: 17px; }
@@ -261,12 +270,11 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 36px; padding: 0 var(--pad) 36
   .js .stacked.table { position: relative; } .js .stacked.table .tag { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; height: 40px; padding: 0; font-size: 13px; } .js .stacked.table .tag.ours { position: absolute; z-index: 3; left: 0; right: 0; top: calc(40px + (100% - 100px) * var(--cut)); height: calc((100% - 100px) * var(--gap)); background: var(--bg); }
   .sheet { grid-template-columns: minmax(0, 1fr); gap: 40px; } .sheet aside { position: static; } .results div { grid-template-columns: minmax(0, 1fr); gap: 20px; } .results dt { font-size: 88px; }
 }
-@media (max-width: 760px) and (min-width: 601px) { .belt { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 24px; align-items: start; } .pair + .pair { margin-top: 0; } }
 @media (max-width: 600px) { .bar .copy { gap: 14px; padding-left: 14px; } .bar .copy code { font-size: 13px; } }
 @media (max-width: 380px) { .stage { width: min(100%, calc((100svh - var(--bar) - 284px) * .9512)); } .bar .copy code { display: none; } .bar .copy { padding-left: 22px; } .stay h2 { font-size: 34px; } .command code { font-size: 14px; padding: 0 12px 0 14px; } .command .roll { padding: 0 16px; min-width: 84px; } .compare h2 { font-size: 19px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
 
 /* without scripts: words, pictures and steps stay, the instruments step aside */
 html:not(.js) :is(.bar, .rail, .hint, .reel-words, .look, .play, .command .roll, .cmd .roll) { display: none; }
-html:not(.js) .proof { height: auto; } html:not(.js) .stay { position: static; height: auto; } html:not(.js) .reel { display: block; } html:not(.js) .wall { height: auto; overflow: visible; } html:not(.js) .pair { margin-bottom: 40px; } html:not(.js) .idea { display: block; }
+html:not(.js) .proof { height: auto; } html:not(.js) .stay { position: static; height: auto; } html:not(.js) .reel { display: block; } html:not(.js) .wall { height: auto; overflow: visible; } html:not(.js) .pair { margin-bottom: 40px; } html:not(.js) .later { display: none; } html:not(.js) .idea { display: block; }
 html:not(.js) [data-read] span { opacity: 1; }

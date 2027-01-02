@@ -4,7 +4,7 @@
 
 <img src="docs/bilge-pair.webp" width="100%" alt="Left, the original site of ChainGPT: a robot turns, then a cube shows one product after another. Right, our version, Bilge & Daughters: an octopus in a brass diving helmet turns, then holds one job after another. Both scroll in step.">
 
-<sub>**Left, the original:** [chaingpt.org](https://www.chaingpt.org/), by ChainGPT. **Right, ours:** Bilge & Daughters, a made-up firm that repairs things under water. The words, octopus, pictures, colors and code are ours, the layout and motion were learned from the original. Motion 64 of 64 scenes, craft 93%. The 3D is not scored, and the scan could not prove 28 more scenes. ChainGPT is not connected to WebMold. [All five pairs](#five-pages-five-other-brands)</sub>
+<sub>**Left, the original:** [chaingpt.org](https://www.chaingpt.org/), by ChainGPT. **Right, ours:** Bilge & Daughters, a made-up firm that repairs things under water. The words, octopus, pictures, colors and code are ours, the layout and motion were learned from the original. Motion 64 of 64 scenes, craft 93%. The 3D is not scored, and the scan could not prove 28 more scenes. ChainGPT is not connected to WebMold. [All seventeen pairs](#seventeen-pages-seventeen-other-brands)</sub>
 
 The motion check and proof video for AI-built websites. Your coding agent reads how a page is built, how it answers a visitor and how it moves, then builds yours with your own brand, words and pictures. WebMold measures both pages and films them side by side.
 
@@ -22,9 +22,59 @@ It runs on your computer, with the Chrome or Edge you already have and Node 22 o
 
 Want changes that are not in an npm release yet? Run `npm install --save-dev github:JaiManjhi/webmold` first, then the same command.
 
-## Five pages, five other brands
+## Seventeen pages, seventeen other brands
 
-A coding agent built every page on the right. The first one is at the top of this page, the last one is under [Your own product in it](#your-own-product-in-it).
+A coding agent built every page on the right. The layout and the motion were learned from the page on the left. The words, pictures, sounds and code on the right are ours, and the brands are made up. None of the makers on the left is connected to WebMold.
+
+Click a picture to see that pair large, on the [website](https://getwebmold.vercel.app/#showcase). Here for the tool? [Skip to the commands](#four-commands).
+
+<a href="https://getwebmold.vercel.app/#compare/slather"><img src="docs/slather-pair.webp" width="100%" alt="Left, the original site of Dialed: a can of coffee turns while the page changes color around it. Right, Slather: a dripping paint tin turns the same way and drops into a vat of three paints."></a>
+
+<sub>**Left, the original:** [dialedcoffee.com](https://www.dialedcoffee.com/), by [OFF+BRAND](https://www.itsoffbrand.com/). **Right, ours:** Slather, a made-up paint shed. 19 of 19 measured moves match within 5%. The 3D is matched by eye.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/largelyair"><img src="docs/largelyair-pair.webp" width="100%" alt="Left, the original site of 6G Studio: a man in black floats between his posters, then the room goes dark. Right, Largely Air: a yellow hippo balloon is blown up, hangs on ropes, and glows at night."></a>
+
+<sub>**Left, the original:** [6g-studio.com](https://6g-studio.com/), by 6G Studio. **Right, ours:** Largely Air, a made-up maker of parade balloons. Not measured. Nearly all of it is 3D, matched by eye.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/woolly"><img src="docs/woolly-pair.webp" width="100%" alt="Left, the original project Boolean Sequence by Nice Underground: fields of signs flip while the page zooms in. Right, Woolly Thinking: fields of knitted stitches flip the same way, and a knitted sheep looks back."></a>
+
+<sub>**Left, the original:** [booleansequence.niceunderground.xyz](https://booleansequence.niceunderground.xyz/), by Nice Underground. **Right, ours:** Woolly Thinking, a made-up knitting mill. 57 of 65 measured moves matched in our last check.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/ombra"><img src="docs/ombra-pair.webp" width="100%" alt="Left, the original site of Alche: a glass triangle stands in front of curved screens. Right, Ombra: a glass ring puts out the sun, then stands in front of painted skies."></a>
+
+<sub>**Left, the original:** [alche.studio](https://alche.studio/), by Alche. **Right, ours:** Ombra, a made-up planetarium. 25 of 35 measured moves match. The 3D is matched by eye.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/mawkin"><img src="docs/mawkin-pair.webp" width="100%" alt="Left, the original site of Effepinna Studio: a man made of paper cut-outs is picked up and thrown. Right, Mawkin: a scarecrow is picked up and thrown, and the crows leave."></a>
+
+<sub>**Left, the original:** [effepinnastudio.com](https://effepinnastudio.com/), by Effepinna Studio. **Right, ours:** Mawkin, a made-up scarecrow workshop. 23 of 28 measured moves match.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/fairhand"><img src="docs/fairhand-pair.webp" width="100%" alt="Left, the original site StringTune by Fiddle.Digital: a sword leaves its sheath and crosses painted clouds. Right, Fairhand: a fountain pen leaves its cap and crosses marbled paper."></a>
+
+<sub>**Left, the original:** [string-tune.fiddle.digital](https://string-tune.fiddle.digital/), by [Fiddle.Digital](https://fiddle.digital/). **Right, ours:** Fairhand, a made-up pen workshop. Mostly 3D, matched by eye. The 2 moves we could measure match.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/humhaw"><img src="docs/humhaw-pair.webp" width="100%" alt="Left, the original experiments page of Fiddle.Digital: a bent row of posters slides past and one opens. Right, Hum and Haw: the same row, but every card is a small instrument that answers the pointer."></a>
+
+<sub>**Left, the original:** [exp.fiddle.digital](https://exp.fiddle.digital/), by [Fiddle.Digital](https://fiddle.digital/). **Right, ours:** Hum & Haw, a made-up pair of instrument makers. Mostly 3D, matched by eye. The 2 moves we could measure match.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/hammer"><img src="docs/hammer-pair.webp" width="100%" alt="Left, the original demo by Codrops: a picture of a stone breaks like glass and shows the next one. Right, Hammer and Tongue: a picture of a sweet breaks under a toffee hammer and shows the next one."></a>
+
+<sub>**Left, the original:** [Breaking Glass Transitions](https://tympanus.net/Demos/BreakingGlassTransitions/), a demo by [Manoela Ilic](https://tympanus.net/codrops/hub/author/crnacura), for [Codrops](https://tympanus.net/codrops/). **Right, ours:** Hammer & Tongue, a made-up sweet shop. Not measured. It is one 3D screen, matched by eye.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/gallcomb"><img src="docs/gallcomb-pair.webp" width="100%" alt="Left, the original portfolio of Jose Sentis: a band of projects melts at the edges of the screen. Right, Gall and Comb: a band of marbled paper melts the same way."></a>
+
+<sub>**Left, the original:** [josesentis.com](https://josesentis.com/), by Jose Sentis. **Right, ours:** Gall & Comb, a made-up pair of paper marblers. Mostly 3D, matched by eye. The one move we could measure matches.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/twain"><img src="docs/twain-pair.webp" width="100%" alt="Left, the original site Aether 1 by OFF+BRAND: two earbuds leave their case, turn and come apart. Right, Twain: two half-moon beacons leave their case, turn towards each other and come apart."></a>
+
+<sub>**Left, the original:** [aether1.ai](https://www.aether1.ai/), by [OFF+BRAND](https://www.itsoffbrand.com/). **Right, ours:** Twain, a made-up product. Mostly 3D, matched by eye. The 7 moves we could measure match.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/tamsin"><img src="docs/tamsin-pair.webp" width="100%" alt="Left, the original portfolio of Andreas Kruszakin-Liboska: a pixel sky falls apart and a pixel earth turns. Right, Tamsin Oriel: the same sky and earth, with a kite that flies from place to place."></a>
+
+<sub>**Left, the original:** [andreas.vision](https://andreas.vision/), by Andreas Kruszakin-Liboska. **Right, ours:** Tamsin Oriel, a made-up kite maker. Partly drawn in code, matched by eye. The 5 moves we could measure match.</sub>
+
+<a href="https://getwebmold.vercel.app/#compare/lamella"><img src="docs/lamella-pair.webp" width="100%" alt="Left, the original portfolio of Jordi Garreta: bent pictures of projects turn in a spiral. Right, Lamella: bent pictures of cut stone turn in the same spiral and change color."></a>
+
+<sub>**Left, the original:** [jordigarreta.com](https://jordigarreta.com/), by Jordi Garreta. **Right, ours:** Lamella, a made-up studio for thin stone. Mostly 3D, matched by eye. The 13 moves we could measure match.</sub>
 
 <img src="docs/oddglove-pair.webp" width="100%" alt="Left, the original site of Trevor Noah: a cut-out head is peeled off the page like a sticker, then the page tears open. Right, our version, Odd Glove: a suitcase with a face is peeled off, and the page tears the same way.">
 
@@ -38,7 +88,7 @@ A coding agent built every page on the right. The first one is at the top of thi
 
 <sub>**Left, the original:** [a concept by Władysław for Zajno](https://dribbble.com/shots/26344236-Website-for-a-Medical-Futuristic-Project), with 3D by Mike and animation by Vito. **Right, ours:** Ostrel(Tap), a made-up tool that finds faults on circuit boards. Its words, colors, tool, drawings and code are ours, its layout and scroll were learned from the original. Both are 3D, so there is no score. Zajno is not connected to WebMold.</sub>
 
-These pictures are short cuts. The whole films, and the same pages on a phone, are in [site/films](site/films) and on the website (`npm run site`).
+The first pair is at the top of this page, and the last one is under [Your own product in it](#your-own-product-in-it). These pictures are short cuts. The longer films, and the same pages on a phone, are on the [website](https://getwebmold.vercel.app/#showcase) and in [site/films](site/films).
 
 ## Four commands
 
@@ -66,7 +116,7 @@ These pictures are short cuts. The whole films, and the same pages on a phone, a
 
 <sub>**Left, the original:** [unitedcarriers.com](https://unitedcarriers.com), built by [Bearplus](https://bear.plus/) and designed by Kenny Ho for United Carriers. **Right, ours:** Noctave Works, made-up headphones. The brand, words, pictures, 3D models and code are ours, the structure, motion, type scale and colors were learned from the original. Neither Bearplus nor United Carriers is connected to WebMold.</sub>
 
-This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote all five pages. The Zajno original is their own video, the other four are our screen recordings of the live sites. `compare` films two pages like this for you, with your scores on it. Ostrel and Noctave were never scored against the design they learned from.
+This part is new. We have tried it on brands we made up, not yet on a real product. A coding agent wrote all seventeen pages. The Zajno original is their own video, the others are our recordings of the original pages. `compare` films two pages like this for you, with your scores on it. Ostrel and Noctave were never scored against the design they learned from.
 
 ## What a scan leaves you
 

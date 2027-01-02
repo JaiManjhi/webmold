@@ -34,7 +34,7 @@ None in the price, because we have no servers to pay for. The catch is the 65%.
 | Page limit | None from us | Usually monthly | None |
 | Tells you what moves wrong | Each scene, with a number | Differs. Ask for their limit | By eye |
 | Something to send a client | A film with the scores | Differs | Screenshots |
-| Examples to look at | Six | Many | None |
+| Examples to look at | Eighteen | Many | None |
 | Exact copies | No. The skill refuses words and pictures | Some, for pages you own | Differs |
 
 Take a hosted service if you do not want a terminal, need an exact copy of your own site, or want a finished template today. Take WebMold if the way it moves matters and somebody will ask you to prove it.

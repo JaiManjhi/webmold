@@ -113,22 +113,24 @@ fetch('data/proof.json').then((r) => r.json()).then((data) => {
 // ---------- 2. the gallery: every film loads late, plays in view, and can be stopped ----------
 const wall = $('.wall'), pairs = $$('.pair', wall), N = pairs.length;
 for (const film of $$('.film', wall)) {
-  const v = $('video', film), b = $('.play', film), wide = [v.dataset.src, v.poster, v.width, v.height]; let held = calm, seen = false, resting = false;
+  const v = $('video', film), b = $('.play', film), wide = [v.dataset.src, v.width, v.height]; let held = calm, seen = false, resting = false;
   const label = () => { b.textContent = held ? 'Play' : 'Pause'; };
   const run = () => { if (!v.src) return; if (seen && !held && !resting) v.play().catch((e) => { if (e.name === 'NotAllowedError') { held = true; label(); } }); else v.pause(); };
   // On a phone the pair is another film: the phone version, or the original on top of ours.
-  const cut = () => { const t = narrow.matches && v.dataset.tall, src = t ? `${t}.mp4` : wide[0]; v.dataset.src = src; v.poster = t ? `${t}.jpg` : wide[1]; if (v.dataset.tall) { v.width = t ? 780 : wide[2]; v.height = t ? Number(v.dataset.high) : wide[3]; } if (v.src && !v.src.endsWith(src)) { v.src = src; run(); } };
+  const cut = () => { const t = narrow.matches && v.dataset.tall, src = t ? `${t}.mp4` : wide[0]; v.dataset.src = src; if (v.poster) v.poster = src.replace('.mp4', '.jpg'); if (v.dataset.tall) { v.width = t ? 780 : wide[1]; v.height = t ? Number(v.dataset.high) : wide[2]; } if (v.src && !v.src.endsWith(src)) { v.src = src; run(); } };
   cut(); narrow.addEventListener('change', cut); label();
-  film.fetch = () => { if (!v.src) { v.src = v.dataset.src; run(); } }; near(film, film.fetch, '500px 0px'); inside(film, (on) => { seen = on; run(); }, .05);
+  film.fetch = () => { if (!v.src) { v.poster = v.dataset.src.replace('.mp4', '.jpg'); v.src = v.dataset.src; run(); } }; near(film, film.fetch, '500px 0px'); inside(film, (on) => { seen = on; run(); }, .35);
   b.addEventListener('click', () => { held = !held; label(); run(); });
   film.hold = (on) => { held = on; label(); run(); }; film.rest = (on) => { resting = on; run(); };
 }
 
 // The row of pairs. It is a ring: what leaves at the top comes back at the bottom, so it never ends and never jumps.
+// On a phone the same row lies on its side and is moved by the thumb.
 const ring = (() => {
-  const titles = $$('.title'), foot = $('.wall-foot'), said = $('.count', foot), hold = $('.hold', foot), films = pairs.map((p) => $('.film', p)), pictures = films.map((f) => $('video', f)), STAY = 7000;
+  const titles = $$('.title'), foot = $('.wall-foot'), said = $('.count', foot), hold = $('.hold', foot), films = pairs.map((p) => $('.film', p)), pictures = films.map((f) => $('video', f)), belt = $('.belt', wall), STAY = 7000;
+  const names = pairs.map((p, i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: p.dataset.name }); b.addEventListener('click', () => go(i)); $('.names').append(b); return b; });
   let at = 0, speed = 0, to = 0, dwell = 0, held = calm, seen = false, over = -1, away = false, busy = false, then = 0, step = 0, on = -1, told = null, enter = calm ? 1 : 0;
-  const mark = () => { const i = over >= 0 ? over : mod(Math.round(to), N), here = enter > .42; if (i === on && here === told) return; on = i; told = here; titles.forEach((t, k) => t.classList.toggle('on', here && k === i)); pairs.forEach((p, k) => p.classList.toggle('on', k === i)); said.textContent = `${i + 1} of ${N}`; };
+  const mark = () => { const i = over >= 0 ? over : mod(Math.round(to), N), here = enter > .42; if (i === on && here === told) return; on = i; told = here; titles.forEach((t, k) => t.classList.toggle('on', here && k === i)); pairs.forEach((p, k) => p.classList.toggle('on', k === i)); names.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); said.textContent = `${i + 1} of ${N}`; };
   const place = () => {
     if (narrow.matches) return;
     pairs.forEach((p, i) => {
@@ -142,11 +144,15 @@ const ring = (() => {
     // Critically damped: it starts softly, lands softly, and never swings over.
     if (at !== to) { if (calm) at = to; else { const w = 5.2; for (let n = 0; n < 4; n++) { speed += (w * w * (to - at) - 2 * w * speed) * dt / 4; at += speed * dt / 4; } if (Math.abs(to - at) < .0006 && Math.abs(speed) < .002) { at = to; speed = 0; } moving = at !== to; } place(); }
     const waits = held || away || over >= 0 || !seen || document.hidden || foot.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-    if (!waits && !moving) { dwell += dt * 1000 / STAY; if (dwell >= 1) { to += 1; dwell = 0; mark(); } films[on].style.setProperty('--dwell', dwell.toFixed(4)); }
+    if (!waits && !moving) { dwell += dt * 1000 / STAY; if (dwell >= 1) { to += 1; dwell = 0; mark(); } films[on].style.setProperty('--dwell', Math.max(0, dwell).toFixed(4)); }
     if (seen && !narrow.matches && (moving || !held)) requestAnimationFrame(loop); else busy = false;
   };
   const wake = () => { if (!busy && !narrow.matches) { busy = true; then = performance.now(); requestAnimationFrame(loop); } };
-  const turn = (by) => { to = Math.round(to) + by; dwell = 0; over = -1; mark(); films[on].style.setProperty('--dwell', 0); if (!seen) at = to; place(); wake(); };
+  const card = () => pairs[1].offsetLeft - pairs[0].offsetLeft, lay = (i, soft) => belt.scrollTo({ left: i * card(), behavior: soft && !calm ? 'smooth' : 'instant' });
+  const turn = (by) => { if (narrow.matches) { const i = mod(to + by, N); return lay(i, Math.abs(i - to) < 2); } to = Math.round(to) + by; dwell = 0; over = -1; mark(); films[on].style.setProperty('--dwell', 0); if (!seen) at = to; place(); wake(); };
+  /** Straight to one pair. It slides in from next door, so sixteen others do not fly past, and it stays longer because somebody asked for it. */
+  const go = (i) => { const pos = mod(i - Math.round(to), N); over = -1; if (pos) { const by = pos > N / 2 ? pos - N : pos; to = Math.round(to) + by; speed = 0; at = to - Math.sign(by); if (Math.abs(by) > 1 && !calm) wall.animate({ opacity: [0, 1] }, { duration: 420, easing: 'ease-out' }); } dwell = -1; mark(); films[i].style.setProperty('--dwell', 0); if (!seen) at = to; place(); wake(); };
+  belt.addEventListener('scroll', () => { if (!narrow.matches) return; const i = clamp(Math.round(belt.scrollLeft / card()), 0, N - 1); if (i !== to) { to = at = i; mark(); } films[mod(i + 1, N)].fetch(); }, { passive: true });
   const size = () => { if (narrow.matches) { for (const p of pairs) { p.style.cssText = ''; p.inert = false; } for (const v of pictures) v.style.transform = ''; return; } step = wall.offsetHeight - pairs[0].offsetHeight; place(); wake(); };
   pairs.forEach((p, i) => { p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && Math.abs(to - at) < .2) { over = i; mark(); } }); p.addEventListener('pointerleave', () => { if (over >= 0) { over = -1; dwell = 0; mark(); } }); p.addEventListener('focusin', () => { if ($('.look', p).matches(':focus-visible')) { over = i; mark(); } }); p.addEventListener('focusout', () => { over = -1; mark(); }); });
   foot.addEventListener('click', (e) => { const b = e.target.closest('.step'); if (b) turn(Number(b.dataset.by)); });
@@ -158,7 +164,7 @@ const ring = (() => {
   return {
     rest(yes) { away = yes; films.forEach((f) => f.rest(yes)); wake(); },
     /** Puts a pair in the window at once, for coming back from the large view. */
-    show(i) { if (narrow.matches) return; const pos = mod(i - to, N); if (pos > 1) { to += pos; at = to; speed = 0; dwell = 0; } over = -1; mark(); place(); },
+    show(i) { if (narrow.matches) return lay(i); const pos = mod(i - to, N); if (pos > 1) { to += pos; at = to; speed = 0; dwell = 0; } over = -1; mark(); place(); },
   };
 })();
 
@@ -203,7 +209,7 @@ if (matchMedia('(hover: hover)').matches) for (const film of $$('.film', wall)) 
   /** Lets the small film grow into the large one, and back, where the browser can. */
   const morph = (a, z, change) => { if (!document.startViewTransition || calm || narrow.matches || !a) return change(); a.style.viewTransitionName = 'pair'; const t = document.startViewTransition(() => { a.style.viewTransitionName = ''; change(); const to = z(); if (to) to.style.viewTransitionName = 'pair'; }); for (const p of [t.ready, t.updateCallbackDone]) p.catch(() => {}); t.finished.catch(() => {}).then(() => { const to = z(); if (to) to.style.viewTransitionName = ''; }); };
   const open = (i, from) => { mode = 'side'; kind = 'wide'; held = calm; setCut(.5); const w = $('video', pairs[i]), film = from ? $('.film', pairs[i]) : null; morph(film, () => screen, () => { box.showModal(); box.focus({ preventScroll: true }); show(i, w.currentTime, from ? still(w) : ''); ring.rest(true); }); };
-  const shut = () => { if (!box.open) return; ring.show(now); if (narrow.matches) pairs[now].scrollIntoView({ block: 'center', behavior: 'instant' }); morph(screen, () => $('.film', pairs[now]), () => box.close()); };
+  const shut = () => { if (!box.open) return; ring.show(now); if (narrow.matches) wall.scrollIntoView({ block: 'center', behavior: 'instant' }); morph(screen, () => $('.film', pairs[now]), () => box.close()); };
   // The address is the truth: a click changes it, and the back button and a shared link work the same way.
   const route = () => { const i = names.indexOf(location.hash.match(/^#compare\/(\w+)$/)?.[1]); if (i < 0) shut(); else if (!box.open) open(i, false); else if (i !== now) show(i); };
   const leave = () => { if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); shut(); } };
