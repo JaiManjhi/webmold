@@ -217,13 +217,14 @@ if (matchMedia('(hover: hover)').matches) for (const film of $$('.film')) {
   const open = (i, film) => { mode = 'side'; kind = 'wide'; held = calm; source = film; setCut(.5); const w = $('video', film ?? pairs[i]); morph(film, () => screen, () => { box.showModal(); box.focus({ preventScroll: true }); show(i, film ? since(w) : 0, film && !narrow.matches ? still(w) : ''); rest(true); }); };
   const inRow = () => !!source && belt.box.contains(source), home = () => { if (inRow()) return $('.look', source).hash === `#compare/${names[now]}` ? source : null; return $('.film', pairs[now]); };
   const shut = () => { if (!box.open) return; if (!inRow()) { const r = $('.film', pairs[now]).getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 40) pairs[now].scrollIntoView({ block: 'center', behavior: 'instant' }); } morph(screen, home, () => box.close()); };
+  // While it is open the browser may not put the page back where it was: it goes to the pair that was looked at last.
   // The address is the truth: a click changes it, and the back button and a shared link work the same way.
   const route = () => { const i = names.indexOf(location.hash.match(/^#compare\/(\w+)$/)?.[1]); if (i < 0) shut(); else if (!box.open) open(i, null); else if (i !== now) show(i); };
   const leave = () => { if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); shut(); } };
   const go = (by) => { const i = mod(now + by, N); history.replaceState(null, '', `#compare/${names[i]}`); show(i); };
   history.scrollRestoration = 'auto'; addEventListener('popstate', route);
-  for (const film of $$('.film')) $('.look', film).addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); const name = e.currentTarget.hash; history.pushState(null, '', name); pushed = true; open(names.indexOf(name.slice(9)), film); });
-  box.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.load(); busy = false; rest(false); if (!inRow()) $('.look', pairs[now]).focus({ preventScroll: true }); });
+  for (const film of $$('.film')) $('.look', film).addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); const name = e.currentTarget.hash; history.scrollRestoration = 'manual'; history.pushState(null, '', name); pushed = true; open(names.indexOf(name.slice(9)), film); });
+  box.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.load(); busy = false; rest(false); history.scrollRestoration = 'auto'; if (!inRow()) $('.look', pairs[now]).focus({ preventScroll: true }); });
   box.addEventListener('cancel', (e) => { e.preventDefault(); leave(); }); $('.compare-close', box).addEventListener('click', leave);
   box.addEventListener('click', (e) => { const s = e.target.closest('.step'), m = e.target.closest('[data-mode]'), k = e.target.closest('[data-kind]'); if (s) go(Number(s.dataset.by)); if (m && m.dataset.mode !== mode) { mode = m.dataset.mode; layout(); if (mode === 'over') swing(); wake(); } if (k && k.dataset.kind !== kind) { kind = k.dataset.kind; show(now, 0); } });
   run.addEventListener('click', () => hold(!held));
