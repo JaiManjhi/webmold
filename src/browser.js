@@ -69,7 +69,7 @@ export async function openPage(browser, url, view, { clock = false, shelf = null
     page.on('request', r => { files.add(r.url().split('?')[0]); if (clock && MATTERS.has(r.resourceType())) { waiting.set(r, setTimeout(() => over(r), /script|stylesheet/.test(r.resourceType()) ? PATIENCE : 3000)); tell(); } });
     page.on('requestfinished', over); page.on('requestfailed', over);
     let response, answered = null; const asked = Date.now(); page.once('response', () => { answered = Date.now() - asked; });
-    try { response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }); }
+    try { response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 240000 }); }
     catch (error) { throw new Refusal(`Could not open ${url}: ${String(error.message).split('\n')[0]}`); }
     // The page is ready once it says so, or once nothing that matters has been arriving for a while. A long video can hold back "loaded" for ever.
     let done = false, still = 0; page.waitForLoadState('load', { timeout: 9000 }).catch(() => {}).then(() => { done = true; });

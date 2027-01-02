@@ -2,7 +2,7 @@
 // So nothing is read until the site's own scripts and styles have arrived, the page has started, and it has stopped building itself.
 
 export const PATIENCE = 15000; // how long nothing new may arrive before we give up
-const LONGEST = 30000; // and how long a slow page that does make progress may take in all
+const LONGEST = 90000; // and how long a slow page that does make progress may take in all
 const BUILDS = new Set(['script', 'stylesheet']), RESTLESS = 3000; // some pages never stop adding elements, for example while a demo plays
 
 /** Follows the files the page is built from. Files from other companies, such as a chat window, are not worth waiting for. */
